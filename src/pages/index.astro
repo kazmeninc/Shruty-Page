@@ -1,0 +1,485 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import shrutyMark from "../assets/shruty-mark.png";
+// Cut-outs from the hero's painting, used as decoration only.
+import bubbleLarge from "../assets/painted/golden_water_bubble_02.png";
+import bubbleSmall from "../assets/painted/golden_water_bubble_01.png";
+import lilyPadDewdrop from "../assets/painted/lily_pad_with_dewdrop.png";
+import lilyPadRound from "../assets/painted/small_round_lily_pad.png";
+import lilyPadSide from "../assets/painted/lily_pad_side_view.png";
+import lilyPadStemCluster from "../assets/painted/lily_pad_and_stem_cluster_01.png";
+import lotusBud from "../assets/painted/lotus_bud_tall_01.png";
+import lotusBudSmall from "../assets/painted/lotus_bud_tall_03.png";
+import lotusCluster from "../assets/painted/lotus_flower_and_stem_cluster_01.png";
+import lotusEmblem from "../assets/painted/lotus_emblem.png";
+import lotusFlourish from "../assets/painted/lotus_flourish_divider.png";
+import lotusPetal from "../assets/painted/loose_lotus_petal.png";
+import lotusSprig from "../assets/painted/lotus_bud_and_leaf_sprig.png";
+
+// The one list of builds. The page renders it, and site.js reads it back from the
+// menu rows' data attributes, so labels, sizes and commands cannot drift apart.
+// The builds Tauri produces on each system. `requires` is given only where it
+// is known: macOS from tauri.conf.json, Windows from WebView2, Ubuntu from CI.
+// No build is published yet, so there are no sizes, links or install commands.
+const platforms = [
+  { key: "macos", label: "macOS", arch: "Apple silicon", requires: "macOS 12+", fmt: "dmg", icon: "os-apple" },
+  { key: "windows", label: "Windows", arch: "x64", requires: "Windows 10 or 11", fmt: "exe", icon: "os-windows" },
+  { key: "ubuntu", label: "Ubuntu", arch: "amd64", requires: "22.04 LTS+", fmt: "deb", icon: "os-ubuntu" },
+  { key: "debian", label: "Debian", arch: "amd64", fmt: "deb", icon: "os-debian" },
+  { key: "rhel", label: "RHEL / Fedora", arch: "x86_64", fmt: "rpm", icon: "os-rhel" },
+  { key: "arch", label: "Arch Linux", arch: "x86_64", fmt: "AppImage", icon: "os-arch" },
+];
+// Shown before any script runs, and when the visitor's system cannot be told.
+const firstPlatform = platforms[0];
+
+const statStrip = [
+  { term: "Shortcut", detail: "One key, global" },
+  { term: "Languages", detail: "Detected for you" },
+  { term: "Transcription", detail: "Local Whisper, or your endpoint" },
+  { term: "Account", detail: "None required" },
+];
+
+// The three movements carry Sanskrit names, each shown with its meaning: Vani
+// (voice) is dictation, Kosha (treasury) the dictionary and snippets, Smriti
+// (memory) the meeting notes. `id` is the section's anchor; the nav, the
+// section labels and the closing line are all drawn from this list. Plate
+// names and CSS classes keep the earlier English words (keep-*, recall-*).
+const movements = [
+  {
+    id: "vani",
+    name: "Vani",
+    gloss: "voice",
+    index: "01",
+    title: "A shortcut, then",
+    titleAccent: "your own words.",
+    copy: "Hold one key and speak in your own rhythm. Release, and the text lands at the cursor — in the thread, the note, the document, the terminal. No window to switch to, no draft to move.",
+    facts: [
+      { term: "Push to talk", detail: "One configurable key, global to the system." },
+      { term: "In any app", detail: "Chat, mail, notes, editors, issue trackers." },
+      { term: "In your register", detail: "Per-app tone, so chat stays casual and mail stays formal — when you connect a model." },
+      { term: "In many languages", detail: "Detected for you with a multilingual model." },
+    ],
+    plate: "strip",
+  },
+  {
+    id: "kosha",
+    name: "Kosha",
+    gloss: "treasury",
+    index: "02",
+    title: "A vocabulary that",
+    titleAccent: "remembers you.",
+    copy: "Names, acronyms, the private language of a team — the words you should only have to teach once. Shruty keeps a small dictionary of your own, and a set of phrases that unfold as you say them. Correct a name once, and it offers to remember.",
+    // Kosha's facts are the margin notes of its dictated message: the nth fact is
+    // keyed to the nth numbered word there, and `proof` names that word.
+    facts: [
+      { term: "From your fixes", proof: "Kaya, heard as “kaiya”.", detail: "Fix a dictation in History and Shruty suggests the word. Nothing is added until you say so." },
+      { term: "Dictionary", proof: "Shruty, heard as “shroo tee”.", detail: "Words you give a spelling are corrected in every transcript, exactly as saved." },
+      { term: "Yours to keep", proof: "SQLite, from a list you imported.", detail: "Stored on your machine. Import a word list; export yours as JSON or CSV." },
+      { term: "Snippets", proof: "You said “my sign off”.", detail: "Alone or mid-sentence, the whole closing arrives." },
+    ],
+    plate: "note",
+    split: true,
+  },
+  {
+    id: "smriti",
+    name: "Smriti",
+    gloss: "memory",
+    index: "03",
+    title: "Conversations,",
+    titleAccent: "kept in order.",
+    copy: "Start the recorder and give the room your attention instead of your typing. Afterwards: a timestamped transcript you can label by speaker. Connect a model, and the decisions are pulled clear, the next steps listed, and you can ask what was said.",
+    facts: [
+      { term: "Transcript", detail: "Timestamped and corrected by your dictionary; add a speaker name to any line." },
+      { term: "Summary", detail: "Topics, decisions and follow-through — when you connect a model." },
+      { term: "Search", detail: "Find any line by its words; ask questions when you connect a model." },
+    ],
+    plate: "meeting",
+    split: true,
+  },
+];
+
+
+// The sample meeting in Smriti. Each line has a speaker; `tone` is that
+// speaker's colour on the page. A white initial is set on it, so each tone is
+// dark enough to carry one (4.5 to 1 or better).
+const meetingLines = [
+  { time: "00:12", who: "Ana", tone: "var(--olive)", text: "Keep onboarding to three steps." },
+  { time: "14:38", who: "Dev", tone: "var(--clay)", text: "Explain the provider choices before asking for keys." },
+  { time: "28:04", who: "Maya", tone: "#8a6d27", text: "I will share the revised flow on Thursday." },
+];
+const meetingDecision = "Three steps. Choices first, credentials second.";
+const nextSteps = [
+  "Maya shares the revised flow on Thursday.",
+  "Dev drafts a note on the provider choices.",
+];
+// Conversations kept alongside it, shown as a stack behind the question. The
+// last one is the meeting above. `x`, `y` and `turn` fan the cards out. Each
+// `y` is a full row below the one before, so no card covers another's words.
+const keptMeetings = [
+  { title: "Hiring sync", meta: "Mon · 25 min", x: "21%", y: "0px", turn: "2.2deg" },
+  { title: "Design review", meta: "Tue · 48 min", x: "4%", y: "42px", turn: "-2.6deg" },
+  { title: "Product sync", meta: "Fri · 32 min", x: "13%", y: "84px", turn: ".6deg" },
+];
+
+const promise = [
+  { term: "Transcription", detail: "Local Whisper on your machine, or an endpoint you name. The choice is visible, and it is yours." },
+  { term: "Your keys", detail: "Kept in the system keychain." },
+  { term: "Your data", detail: "A SQLite file on your disk. Your dictionary and snippets export to plain files whenever you like." },
+  { term: "Your models", detail: "Downloaded from the whisper.cpp collection, written whole or not at all." },
+];
+
+---
+
+<BaseLayout
+  title="Shruty — speak, and it is already written"
+  description="Shruty is a quiet desktop dictation companion. Hold one key, speak naturally, and your words arrive as text in the app you are already using."
+>
+  <header class="masthead">
+    <div class="masthead-ground" aria-hidden="true"></div>
+    <div class="masthead-line" aria-hidden="true"></div>
+    <div class="masthead-inner">
+      <a class="brand" href="#top" aria-label="Shruty home">
+        <Image class="brand-mark" src={shrutyMark} alt="" width={26} height={26} densities={[1, 2, 3]} loading="eager" />
+        <span>shruty</span>
+      </a>
+      <nav class="masthead-nav" aria-label="Sections">
+        <span class="nav-mark" aria-hidden="true"></span>
+        {movements.map((movement) => <a href={`#${movement.id}`}>{movement.name}</a>)}
+      </nav>
+      <div class="masthead-actions">
+        <a class="btn btn-solid btn-sm masthead-download" href="#download">
+          Download <span data-icon="download"></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="shell hero-inner">
+        <div class="hero-rule">
+          <p class="eyebrow">A desktop dictation companion</p>
+          <p class="label">macOS · Windows · Linux</p>
+        </div>
+        <div class="hero-field-space" aria-hidden="true"></div>
+
+        <div class="hero-grid">
+          <h1 id="heroTitle">
+            Say it.<br /><span class="hl">It’s written.</span>
+          </h1>
+
+          <div class="hero-aside">
+            <p class="hero-lede">
+              Shruty sits quietly beside the work you already do. Hold one key, say
+              what you mean, and the words arrive in whichever app has your attention.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-ghost" href={`#${movements[0].id}`}>See how it works <span data-icon="arrow"></span></a>
+            </div>
+          </div>
+        </div>
+
+        <dl class="stat-strip">
+          {
+            statStrip.map((stat) => (
+              <div>
+                <dt>{stat.term}</dt>
+                <dd>{stat.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      {/* The painting, and the two things placed by it: gold bubbles that carry
+          on the painted trail above her lips, and the line of text they arrive
+          at. It comes after the words so the heading is read first. */}
+      <div class="hero-scene">
+        <figure class="hero-field" aria-label="An example: a sentence as it was spoken, typed at the cursor">
+          <div class="hero-field-label"><span>Spoken</span><span>Typed at the cursor</span></div>
+          <p>Running ten minutes late, start without me.<span class="hero-caret" aria-hidden="true"></span></p>
+        </figure>
+        <Image class="hero-bub hero-bub-a" src={bubbleLarge} alt="" width={14} densities={[1, 2]} loading="eager" aria-hidden="true" />
+        <Image class="hero-bub hero-bub-b" src={bubbleSmall} alt="" width={10} densities={[1, 2]} loading="eager" aria-hidden="true" />
+        <Image class="hero-bub hero-bub-c" src={bubbleLarge} alt="" width={7} densities={[1, 2]} loading="eager" aria-hidden="true" />
+      </div>
+    </section>
+
+    <div class="movements shell">
+      {
+        movements.map((movement, index) => (
+          <section
+            class:list={["movement", "movement-ruled", "scroll-reveal"]}
+            id={movement.id}
+            aria-labelledby={`${movement.id}Title`}
+          >
+            {/* Every movement opens with the flourish; the last also closes with one. */}
+            <div class="movement-rule" aria-hidden="true">
+              <Image src={lotusFlourish} alt="" width={170} densities={[1, 2]} />
+            </div>
+            <div class:list={["movement-top", { "movement-top-split": movement.split }]}>
+              <div class="movement-head">
+                <p class="movement-name">{movement.name}{" "}<span>{movement.gloss}</span></p>
+                <span class="movement-index" aria-hidden="true">{movement.index}</span>
+                <h2 id={`${movement.id}Title`}>
+                  {movement.title} <span>{movement.titleAccent}</span>
+                </h2>
+              </div>
+              {movement.split && <p class="movement-lede">{movement.copy}</p>}
+            </div>
+            {!movement.split && (
+              <div class="movement-cols">
+                <div class="movement-copy">
+                  <p>{movement.copy}</p>
+                  <dl class="facts">
+                    {movement.facts.map((fact) => (
+                      <div>
+                        <dt>{fact.term}</dt>
+                        <dd>{fact.detail}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+
+                {movement.plate === "strip" && (
+                  <figure class="plate">
+                    <div class="plate-label"><span>The app you had open</span><span>At the cursor</span></div>
+                    <div class="plate-doc" aria-hidden="true">
+                      <span></span><span></span><span class="short"></span><span></span><span class="mid"></span>
+                    </div>
+                    <p class="plate-typed">Can we move the review to Thursday?<span class="plate-caret" aria-hidden="true"></span></p>
+                    <div class="press">
+                      <span><kbd>fn</kbd> Hold to speak</span>
+                      <span>Release to type</span>
+                      <span><kbd>esc</kbd> Throw it away</span>
+                    </div>
+                    <figcaption>
+                      No window to switch to. Hold the key (fn on a Mac, or any key you
+                      choose), speak, and release: the words are typed where you were.
+                    </figcaption>
+                  </figure>
+                )}
+              </div>
+            )}
+
+            {movement.plate === "note" && (
+              <div class="keep-note-wrap">
+                <figure class="plate keep-note">
+                  <Image class="keep-sprig" src={lotusSprig} alt="" width={54} densities={[1, 2]} aria-hidden="true" />
+                  <div class="plate-label keep-note-label"><span>A message you dictated</span><span>One take</span></div>
+                  <p class="keep-text">Hi <b>Kaya</b><sup>1</sup>, the <b>Shruty</b><sup>2</sup> build reads <b>SQLite</b><sup>3</sup> now. I’ll send the notes before lunch. <span class="keep-sign">Warmly,<br />The studio</span><sup>4</sup></p>
+                  <figcaption>
+                    You said: “hi kaiya, the shroo tee build reads sequel lite now. I’ll
+                    send the notes before lunch. my sign off”
+                  </figcaption>
+                </figure>
+                <ol class="keep-margin" role="list">
+                  {movement.facts.map((fact, n) => (
+                    <li>
+                      <i aria-hidden="true">{n + 1}</i>
+                      <div>
+                        <span class="keep-term">{fact.term}</span>
+                        <strong>{fact.proof}</strong>
+                        <span class="keep-detail">{fact.detail}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {movement.plate === "meeting" && (
+              <>
+                <div class="recall">
+                  <div class="recall-kept">
+                    <figure class="plate">
+                      <div class="plate-label"><span>Product sync</span><span>32 min · 3 people</span></div>
+                      <h3 class="meeting-title">A simpler first hello.</h3>
+                      <div class="said">
+                        {meetingLines.map((line) => (
+                          <div>
+                            <span class="said-time">{line.time}</span>
+                            <span class="said-who" style={`--who:${line.tone}`}><i aria-hidden="true">{line.who[0]}</i>{line.who}</span>
+                            <p>{line.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </figure>
+                    <aside class="plate recall-after" aria-label="Meeting summary">
+                      <Image class="recall-petal" src={lotusPetal} alt="" width={52} densities={[1, 2]} aria-hidden="true" />
+                      <span class="label">Summary · next steps</span>
+                      <div class="decision">
+                        <span class="label">Decision</span>
+                        <p>{meetingDecision}</p>
+                      </div>
+                      <ul class="steps">
+                        {nextSteps.map((step) => (
+                          <li>{step}</li>
+                        ))}
+                      </ul>
+                    </aside>
+                  </div>
+
+                  <div class="recall-ask">
+                    <div class="kept-stack" aria-hidden="true">
+                      {keptMeetings.map((meeting) => (
+                        <div class="kept-card" style={`--x:${meeting.x};--y:${meeting.y};--turn:${meeting.turn}`}>
+                          <span>{meeting.title}</span><span>{meeting.meta}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div class="ask-bar">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+                      <span class="ask-q">What did we decide about onboarding?</span>
+                      <kbd>return</kbd>
+                    </div>
+                    <figure class="plate ask-answer">
+                      <div class="ask-from">
+                        <Image src={lotusEmblem} alt="" width={30} densities={[1, 2]} aria-hidden="true" />
+                        <span class="label">From your kept conversations</span>
+                      </div>
+                      <p class="ask-say">{meetingDecision}</p>
+                      <figcaption>
+                        Answers are drawn from your own transcripts, by the model you
+                        connect.
+                      </figcaption>
+                    </figure>
+                  </div>
+                </div>
+
+                <dl class="facts facts-across">
+                  {movement.facts.map((fact) => (
+                    <div>
+                      <dt>{fact.term}</dt>
+                      <dd>{fact.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
+            {index === movements.length - 1 && (
+              <div class="movement-rule movement-rule-end" aria-hidden="true">
+                <Image src={lotusFlourish} alt="" width={170} densities={[1, 2]} />
+              </div>
+            )}
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="closing" id="download" aria-labelledby="closingTitle" data-reveal-swatch>
+      <span class="closing-swatch-bg" aria-hidden="true"></span>
+
+      <div class="closing-stage" aria-hidden="true">
+        <div class="shell">
+          <div class="closing-stage-box">
+            <div class="closing-art">
+              <Image class="art-pad" src={lilyPadDewdrop} alt="" width={128} densities={[1, 2]} />
+              <Image class="art-pad-round" src={lilyPadRound} alt="" width={74} densities={[1, 2]} />
+              <Image class="art-bubble" src={bubbleLarge} alt="" width={18} densities={[1, 2]} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shell closing-inner">
+        <div class="closing-top">
+          <div>
+            <p class="closing-kicker">{movements.map((movement) => movement.name).join(" · ")}</p>
+            <h2 class="closing-title" id="closingTitle">The words are already <em>there.</em></h2>
+          </div>
+          <p class="closing-lead">
+            Hold one key. Say the thing. It arrives at the cursor, in the app you
+            already had open.
+          </p>
+        </div>
+
+        <div class="shelf" role="group" aria-label="Choose a build">
+          {
+            platforms.map((platform) => (
+              <button
+                class="shelf-tile"
+                type="button"
+                aria-pressed={platform === firstPlatform ? "true" : "false"}
+                data-pick={platform.key}
+                data-label={platform.label}
+                data-fmt={platform.fmt}
+              >
+                <span class="shelf-badge">
+                  <img src={`/icons/${platform.icon}.svg`} alt="" width="20" height="20" loading="lazy" />
+                </span>
+                <span class="shelf-name">{platform.label}</span>
+                {/* The dot is tied to the words before it, so a line never starts with it. */}
+                <span class="shelf-sub">{platform.requires ? `${platform.arch}\u00a0· ${platform.requires}` : platform.arch}</span>
+                <span class="shelf-fmt">{platform.fmt}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="shelf-bar">
+          <p class="shelf-note">
+            Not released yet. Every change is built and tested on macOS, Windows
+            and Ubuntu; the first builds will be offered here.
+          </p>
+          {/* Words, not a control: there is no file to offer yet. */}
+          <p class="shelf-go">
+            <span data-go-title>{firstPlatform.label} build</span>
+            <small data-go-meta>{firstPlatform.fmt} · coming soon</small>
+          </p>
+        </div>
+
+        <p class="shelf-signed">v0.1 · in development</p>
+      </div>
+    </section>
+
+    <section class="promise" aria-labelledby="promiseTitle">
+      <div class="shell promise-inner">
+        <div class="promise-reeds" aria-hidden="true">
+          <Image class="reed-leaf-a" src={lilyPadStemCluster} alt="" width={176} densities={[1, 2]} />
+          <Image class="reed-leaf-b" src={lilyPadSide} alt="" width={104} densities={[1, 2]} />
+          <Image class="reed-lotus" src={lotusCluster} alt="" width={146} densities={[1, 2]} />
+          <Image class="reed-bud-a" src={lotusBud} alt="" width={46} densities={[1, 2]} />
+          <Image class="reed-sprig" src={lotusSprig} alt="" width={76} densities={[1, 2]} />
+          <Image class="reed-bud-b" src={lotusBudSmall} alt="" width={36} densities={[1, 2]} />
+          <Image class="reed-bubble reed-bubble-a" src={bubbleLarge} alt="" width={18} densities={[1, 2]} />
+          <Image class="reed-bubble reed-bubble-b" src={bubbleSmall} alt="" width={12} densities={[1, 2]} />
+        </div>
+        <div class="promise-head">
+          <p class="eyebrow">The quiet part</p>
+          <h2 id="promiseTitle">What happens <span>to your words.</span></h2>
+        </div>
+        <dl class="promise-ledger">
+          {promise.map((item) => (
+            <div>
+              <dt>{item.term}</dt>
+              <dd>{item.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <div class="edge-morph" aria-hidden="true"></div>
+    <div class="foot-large">
+      <div class="marquee">
+        <div class="marquee-track">
+          <p class="big">We speak things into <em>existence.</em></p>
+          <p class="big" aria-hidden="true">We speak things into <em>existence.</em></p>
+          <p class="big" aria-hidden="true">We speak things into <em>existence.</em></p>
+          <p class="big" aria-hidden="true">We speak things into <em>existence.</em></p>
+        </div>
+      </div>
+      <div class="row">
+        <a class="brand" href="#top" aria-label="Shruty home">
+          <Image class="brand-mark" src={shrutyMark} alt="" width={26} height={26} densities={[1, 2, 3]} />
+          <span>shruty</span>
+        </a>
+        <span class="foot-credit">Built by Kazmen</span>
+      </div>
+    </div>
+  </footer>
+</BaseLayout>

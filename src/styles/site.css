@@ -1,0 +1,835 @@
+/* Shruty landing page — reimagined.
+   Type: Outfit.
+   Everything here is landing-only; none of it touches the desktop preview. */
+
+/* Outfit is served from this site (public/fonts/), not from a font service, so
+   reading the page tells no third party who is reading it. One variable file
+   covers every weight; the second holds the extra Latin letters and is fetched
+   only if one appears. SIL Open Font License; the text is beside the files. */
+@font-face{font-family:'Outfit';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/outfit-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Outfit';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/outfit-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --font:'Outfit',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --paper:#f4f1e9;
+  --surface:#fffdf8;
+  --white:#fffdf9;
+  --ink:#191a13;
+  /* Small print. Dark enough to keep 4.5 to 1 once the paper's grain is laid
+     under it, which the plain colours alone do not show. */
+  --muted:#5f6257;
+  --line:#e2ddd1;
+  --line-strong:#cfc9ba;
+  --clay:#b4522f;
+  --clay-soft:#f0dfd4;
+  --olive:#4d5a3d;
+  --olive-soft:#e6e9db;
+  --shadow:0 22px 70px rgba(25,26,19,.14);
+  --raised:4px 6px 14px rgba(25,26,19,.12),-4px -4px 10px rgba(255,253,248,.92);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  /* The space above and below a movement's words. The page leaves the same
+     space before the first movement and after the last, so each flourish sits
+     midway between what is over it and what is under it. */
+  --movement-pad:clamp(46px,7vw,90px);
+  --grain:url(/textures/01-fine-paper-grain.webp);
+  --grain-blend:multiply;
+  --band:color-mix(in srgb,var(--olive-soft) 38%,transparent);
+  /* The logo: mark plus word. The masthead and the footer both read these, so
+     the two are the same size on every screen. Smaller screens restate them
+     in the responsive blocks below. */
+  --logo-word:27px;
+  --logo-mark-w:26px;
+  --logo-mark-h:30px;
+  --logo-gap:10px;
+}
+
+[data-theme="dark"]{
+  --paper:#12130f;
+  --surface:#1a1c15;
+  --white:#1c1e17;
+  --ink:#f1eee3;
+  --muted:#a3a695;
+  --line:#2c2f24;
+  --line-strong:#3d4133;
+  --clay:#e08a5f;
+  --clay-soft:#2f241c;
+  --olive:#a9ba8a;
+  --olive-soft:#252b1e;
+  --shadow:0 22px 70px rgba(0,0,0,.35);
+  --raised:4px 6px 14px rgba(0,0,0,.4),-4px -4px 10px rgba(255,253,248,.06);
+  --grain:url(/textures/02-dark-olive-wash.webp);
+  --grain-blend:soft-light;
+}
+
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
+html{scroll-behavior:smooth;scroll-padding-top:102px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased;background-image:radial-gradient(circle at 16% -8%,color-mix(in srgb,var(--olive-soft) 14%,var(--paper)),transparent 55%),radial-gradient(circle at 92% 0%,color-mix(in srgb,var(--clay-soft) 12%,var(--paper)),transparent 45%)}
+/* Paper grain sits on its own fixed layer so it reads as stock, not as a tiled card. */
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--grain);background-size:clamp(320px,30vw,560px);opacity:.4;mix-blend-mode:var(--grain-blend)}
+
+[data-theme="dark"] body{
+  background-image:radial-gradient(circle at 16% -8%,color-mix(in srgb,var(--olive) 22%,var(--paper)),transparent 55%),radial-gradient(circle at 92% 0%,color-mix(in srgb,var(--clay) 16%,var(--paper)),transparent 45%)
+}
+[data-theme="dark"] body::before{opacity:.55}
+
+.shell{width:100%;max-width:1360px;margin-inline:auto;padding-inline:clamp(22px,5vw,80px)}
+
+p{margin:0;line-height:inherit}
+
+/* ---------- Utilities ---------- */
+.hl{font-weight:600;color:var(--clay)}
+.label{font-family:var(--font);font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.dot{width:6px;height:6px;display:inline-block;background:var(--olive);border-radius:50%;flex-shrink:0}
+.icon{width:19px;height:19px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 17px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:500;line-height:1.25;transition:background .2s,transform .25s var(--ease),box-shadow .2s,letter-spacing .2s;white-space:nowrap;letter-spacing:.01em}
+.btn-solid{background:var(--olive);color:var(--surface);border-color:var(--olive)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--ink)}
+/* Hover styles are kept to devices that can hover. A touch screen has no
+   pointer to move away, so after a tap the hover would stay on: every hover
+   rule in this file sits inside a block like this one. */
+@media(hover:hover){
+  .btn:hover{background:var(--paper);transform:translateY(-2px);box-shadow:0 6px 14px rgba(25,26,19,.1)}
+  .btn-solid:hover{background:color-mix(in srgb,var(--olive) 88%,var(--ink));box-shadow:0 6px 16px rgba(77,90,61,.28)}
+  .btn-ghost:hover{background:white;color:var(--clay);letter-spacing:.02em;transform:none}
+}
+.btn-sm{min-height:34px;padding:8px 12px;font-size:11px;border-radius:7px}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--clay);outline-offset:4px}
+
+
+/* ---------- Layout ---------- */
+
+/* Masthead */
+/* The water's surface, seen from below. The hero painting looks up from under
+   water, so the masthead is the surface above it: a band of glass lit gold from
+   overhead, ending in the footer's own wave turned upside down, with a bright
+   line where water meets air. Over the page the line turns sage (.on-paper)
+   and the glass thins to frosted paper (.is-frosted); over the download band
+   and the footer, which are dark like the painting, it is the solid sheet and
+   the gold line again. site.js sets both classes.
+
+   Two numbers drive the change, both set from site.js. --mh-paper runs from 0
+   (something dark at the wave's foot) to 1 (paper there) and colours the line.
+   --mh-frost runs from 0 to 1 only once nothing dark is left under any part of
+   the bar, and thins the sheet. They differ for the bar's own height on the
+   way off a dark band: the line may turn as soon as paper reaches it, but a
+   thinned sheet with leather still under it goes grey. Registering the
+   properties lets the browser animate the numbers themselves, so every colour
+   mixed from one crosses over together.
+
+   The dark grounds are the painting, the download band and the footer. */
+@property --mh-paper{syntax:'<number>';inherits:true;initial-value:0}
+@property --mh-frost{syntax:'<number>';inherits:true;initial-value:0}
+.masthead{
+  --mh-bar:54px;   /* the straight part, which holds the row */
+  --mh-wave:28px;  /* depth of the wave hanging below it */
+  --mh-span:1800px;
+  --mh-paper:0;
+  --mh-frost:0;
+  --mh-mix:calc(var(--mh-paper) * 100%);
+  /* The masthead is cream paper with olive ink wherever it is. Over anything
+     dark the sheet is solid and its wave is drawn in gold, like a water
+     surface; over the page it thins to frosted paper and the line turns sage. */
+  --mh-solid:calc(100% - var(--mh-frost) * 20%);
+  --mh-ink:var(--olive);
+  /* A nav word at rest: 5 to 1 on the sheet. The word being read is told apart
+     by the hairline under it more than by its strength. */
+  --mh-soft:color-mix(in srgb,var(--olive) 90%,transparent);
+  --mh-faint:color-mix(in srgb,var(--olive) 30%,transparent); /* the dots between them */
+  --mh-mark:var(--olive);                                     /* the hairline under the current one */
+  --mh-btn:var(--olive);
+  --mh-btn-ink:var(--surface);
+  /* The footer's curve (--footer-wave), mirrored top to bottom and cropped to
+     the curve: once filled, to cut the glass, and once as a stroke, to draw the
+     line. Change these and the footer's together. */
+  --mh-wave-fill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1800 48' preserveAspectRatio='none'%3E%3Cg transform='translate(0 80) scale(1 -1)'%3E%3Cpath d='M0.0 49.5 C57.1 49.5 88.8 67.5 136.5 65.2 C184.3 62.9 228.9 35.1 286.5 35.7 C344.1 36.3 426.4 65.9 482.0 68.8 C537.7 71.6 573.3 53.5 620.3 52.7 C667.2 52.0 714.2 64.6 763.7 64.3 C813.2 64.1 874.4 51.5 917.2 51.3 C959.9 51.0 979.1 63.8 1020.2 62.6 C1061.4 61.5 1113.8 43.7 1164.2 44.5 C1214.7 45.4 1266.7 67.6 1323.0 67.7 C1379.3 67.8 1456.9 45.6 1502.1 45.1 C1547.2 44.7 1544.2 64.4 1593.8 65.1 C1643.5 65.9 1742.9 49.5 1800.0 49.5 V80 H0 Z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E");
+  --mh-wave-line:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1800 48' preserveAspectRatio='none'%3E%3Cg transform='translate(0 80) scale(1 -1)'%3E%3Cpath d='M0.0 49.5 C57.1 49.5 88.8 67.5 136.5 65.2 C184.3 62.9 228.9 35.1 286.5 35.7 C344.1 36.3 426.4 65.9 482.0 68.8 C537.7 71.6 573.3 53.5 620.3 52.7 C667.2 52.0 714.2 64.6 763.7 64.3 C813.2 64.1 874.4 51.5 917.2 51.3 C959.9 51.0 979.1 63.8 1020.2 62.6 C1061.4 61.5 1113.8 43.7 1164.2 44.5 C1214.7 45.4 1266.7 67.6 1323.0 67.7 C1379.3 67.8 1456.9 45.6 1502.1 45.1 C1547.2 44.7 1544.2 64.4 1593.8 65.1 C1643.5 65.9 1742.9 49.5 1800.0 49.5' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E");
+  position:fixed;top:0;left:0;right:0;z-index:60;height:calc(var(--mh-bar) + var(--mh-wave));pointer-events:none;
+  transition:--mh-paper .4s var(--ease),--mh-frost .4s var(--ease);
+}
+.masthead.on-paper{--mh-paper:1}
+.masthead.is-frosted{--mh-frost:1}
+/* Without scripts nothing can tell the masthead what it is over, so it takes
+   the sage line and keeps the solid sheet, which is readable over everything. */
+@media(scripting:none){.masthead{--mh-paper:1}}
+
+/* The surface: one sheet of paper, a straight bar with the wave hanging from
+   it, cut by a two-part mask exactly as the footer is. */
+.masthead-ground{position:absolute;inset:0;
+  background:color-mix(in srgb,var(--paper) var(--mh-solid),transparent);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  -webkit-mask-image:linear-gradient(#000,#000),var(--mh-wave-fill);
+  -webkit-mask-size:100% calc(var(--mh-bar) + 1px),var(--mh-span) var(--mh-wave);
+  -webkit-mask-position:0 0,0 var(--mh-bar);
+  -webkit-mask-repeat:no-repeat,repeat-x;
+  mask-image:linear-gradient(#000,#000),var(--mh-wave-fill);
+  mask-size:100% calc(var(--mh-bar) + 1px),var(--mh-span) var(--mh-wave);
+  mask-position:0 0,0 var(--mh-bar);
+  mask-repeat:no-repeat,repeat-x;
+  animation:mastheadFlow 60s linear infinite;
+}
+@keyframes mastheadFlow{to{-webkit-mask-position:0 0,var(--mh-span) var(--mh-bar);mask-position:0 0,var(--mh-span) var(--mh-bar)}}
+/* The line where water meets air. It is the wave used as a mask over a flat
+   colour, so the colour can cross from gold to sage with everything else. It
+   travels at the surface's speed (the footer's too: one span a minute), which
+   keeps the line and the edge locked together. */
+.masthead-line{position:absolute;left:0;right:0;top:var(--mh-bar);height:var(--mh-wave);filter:drop-shadow(0 0 5px rgba(226,194,122,calc(.6 - .6 * var(--mh-paper))))}
+.masthead-line::before{content:'';position:absolute;inset:0;background:color-mix(in srgb,#9fa87e var(--mh-mix),#e9cd8c);
+  -webkit-mask:var(--mh-wave-line) 0 0/var(--mh-span) var(--mh-wave) repeat-x;
+  mask:var(--mh-wave-line) 0 0/var(--mh-span) var(--mh-wave) repeat-x;
+  animation:mastheadLine 60s linear infinite;
+}
+@keyframes mastheadLine{to{-webkit-mask-position:var(--mh-span) 0;mask-position:var(--mh-span) 0}}
+/* The row keeps to the page's column, so the logo and the button stand on the
+   same lines as everything beneath them, and the nav sits between them on the
+   middle of the screen: the two outer columns are equal, whatever they hold.
+   Only the row takes clicks; the wave below it lets them through to the page. */
+.masthead-inner{position:relative;height:var(--mh-bar);max-width:1360px;margin:auto;padding-inline:clamp(22px,5vw,80px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:16px;pointer-events:auto}
+.masthead .brand{position:relative;justify-self:start;display:inline-flex;align-items:center;gap:var(--logo-gap);font-size:var(--logo-word);font-weight:500;letter-spacing:-.06em;line-height:1;color:var(--mh-ink)}
+.masthead .brand-mark{width:var(--logo-mark-w);height:var(--logo-mark-h);object-fit:contain;display:block}
+/* The nav is set as a kicker: Speak · Keep · Recall in small spaced capitals,
+   the same line the download band carries. The word being read comes to full
+   strength and a hairline slides under it.
+   --nav-gap is the space from the last letter of one word to the first of the
+   next; --nav-track is the letter-spacing, named because spacing also trails
+   each word's last letter and two rules below have to take that back off. */
+.masthead-nav{--nav-gap:33px;--nav-track:.2em;position:relative;display:flex;align-items:center;font-size:10px;font-weight:500;letter-spacing:var(--nav-track);text-transform:uppercase;white-space:nowrap;color:var(--mh-ink)}
+.masthead-nav a{position:relative;z-index:1;padding:12px 0;color:var(--mh-soft);transition:color .2s}
+.masthead-nav a+a{margin-left:calc(var(--nav-gap) - var(--nav-track))}
+/* The dot sits midway between two words, outside both links' own boxes, so a
+   link is exactly as wide as its word: that is the width the hairline takes. */
+.masthead-nav a+a::before{content:'';position:absolute;left:calc(var(--nav-gap) / -2 - 1.5px);top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:var(--mh-faint)}
+/* A word is a small target, and a thumb wants about 44px. This widens each
+   link's reach to halfway toward its neighbours and a little above and below,
+   without growing the link. The logo and the button reach the same way: each
+   is drawn smaller than it can be pressed. */
+.masthead-nav a::after{content:'';position:absolute;inset:-4px calc(var(--nav-gap) / -2)}
+.masthead .brand::after{content:'';position:absolute;inset:-12px 0}
+.masthead-download::after{content:'';position:absolute;inset:-8px 0}
+.masthead-nav a[aria-current]{color:var(--mh-ink)}
+@media(hover:hover){.masthead-nav a:hover{color:var(--mh-ink)}}
+/* The hairline. site.js gives it the width and offset of the current link (or
+   the one under the pointer) and hides it when no movement is being read. Its
+   transparent right border trims the spacing that trails the last letter. */
+.nav-mark{position:absolute;left:0;bottom:4px;height:1.5px;width:0;box-sizing:border-box;border-right:var(--nav-track) solid transparent;background:var(--mh-mark);background-clip:padding-box;transform:translateX(0);transition:width .32s var(--ease),transform .32s var(--ease),opacity .2s;opacity:0}
+.nav-mark.is-ready{opacity:1}
+.masthead-actions{justify-self:end;display:flex;align-items:center;gap:8px}
+.masthead-download{position:relative;min-height:32px;padding:6px 13px;gap:7px;border-radius:999px;font-size:11px;letter-spacing:.01em;background:var(--mh-btn);border-color:var(--mh-btn);color:var(--mh-btn-ink)}
+@media(hover:hover){.masthead-download:hover{background:color-mix(in srgb,var(--mh-btn) 90%,var(--ink));box-shadow:0 6px 16px rgba(20,26,16,.22)}}
+@media (prefers-reduced-motion:reduce){.nav-mark{transition:width 0s,transform 0s,opacity .01ms}}
+.masthead-download .icon{width:13px;height:13px;stroke-width:2}
+
+/* Skip link */
+.skip-link{position:absolute;left:18px;top:-64px;z-index:100;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12px;transition:top .2s var(--ease)}
+.skip-link:focus{top:14px}
+
+/* ---------- Hero ---------- */
+/* Full-bleed: the painting runs edge to edge and up under the masthead. Its
+   left half is left untouched; the top band, the right column and the foot get
+   a soft ink scrim so the type can sit in paper. The headline is anchored to
+   the foot of the frame, so a tall window shows more water, not more gap.
+
+   The hero tells one small story. In the painting, bubbles rise from her lips;
+   here they arrive at a line of text, typed at a cursor. For that to hold at
+   every screen size, the bubbles and the line are placed from the painting,
+   not from the page:
+   - .hero-scene holds the painting and is a size container, so its children
+     can work out where a point of the painting falls however it is cropped.
+     --tx/--ty is that point as a fraction of the painting (the top of the
+     painted trail); --iw/--ih is the painting's drawn size under `cover`.
+   - .hero-field-space keeps the words clear of the line. It cannot see the
+     scene, so it works the same sum out from the window's size, which is the
+     scene's size unless the hero has had to grow.
+   --field-floor is as high as the line may sit: just under the top row. */
+.hero{--hero-accent:#efbda0;--masthead-clear:82px;--hero-top:clamp(16px,2.2vw,30px);--shell-pad:clamp(22px,5vw,80px);
+  --field-floor:calc(var(--masthead-clear) + var(--hero-top) + 38px);
+  position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding-top:calc(var(--masthead-clear) + var(--hero-top));padding-bottom:clamp(24px,4vw,48px)}
+.hero-scene{--r:1.7768;--tx:.4396;--ty:.2147;
+  --iw:max(100cqw,calc(100cqh * var(--r)));--ih:calc(var(--iw) / var(--r));
+  --trail-x:calc(50cqw + (var(--tx) - .5) * var(--iw));--trail-y:calc(var(--ty) * var(--ih));
+  --edge:max(var(--shell-pad),calc((100cqw - 1360px) / 2 + var(--shell-pad)));
+  position:absolute;z-index:-1;inset:0;overflow:hidden;container-type:size;background-color:#1d3a25;background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 50%,transparent) 0%,color-mix(in srgb,var(--ink) 20%,transparent) 16%,transparent 34%),linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--ink) 44%,transparent) 58%,color-mix(in srgb,var(--ink) 66%,transparent) 100%),linear-gradient(180deg,transparent 70%,color-mix(in srgb,var(--ink) 30%,transparent) 92%,color-mix(in srgb,var(--ink) 46%,transparent) 100%),url(/textures/hero-169.webp);background-size:100% 100%,100% 100%,100% 100%,cover;background-position:center,center,center,center top;background-repeat:no-repeat}
+.hero-inner{flex:1;display:flex;flex-direction:column}
+.hero-rule{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:clamp(18px,4vw,44px);align-items:center;min-height:22px;justify-content:end;text-align:right}
+/* Room for the typed line: from under the top row to a little past the line's
+   foot, reckoned from the window (see the note above .hero). */
+.hero-field-space{flex-shrink:0;height:calc(max(calc(var(--ty-window) - 12px),var(--field-floor)) + 124px - var(--masthead-clear) - var(--hero-top) - 22px);--ty-window:calc(.2147 * max(56.28vw,100svh))}
+.hero-field{position:absolute;margin:0;left:calc(var(--trail-x) + 22px);top:max(calc(var(--trail-y) - 12px),var(--field-floor));width:min(660px,calc(100cqw - var(--edge) - var(--trail-x) - 22px));padding:clamp(11px,1.3vw,17px) clamp(14px,1.7vw,22px);border:1px solid color-mix(in srgb,var(--paper) 34%,transparent);border-radius:12px;background:color-mix(in srgb,var(--paper) 10%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 18px 44px rgba(10,14,8,.28);animation:heroIn .85s .2s var(--ease) both}
+.hero-field-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px;font-size:9px;font-weight:500;line-height:1.5;letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--paper) 70%,transparent)}
+.hero-field p{margin:0;font-size:clamp(17px,2.1vw,30px);font-weight:300;line-height:1.2;letter-spacing:-.02em;color:var(--paper)}
+/* The caret takes up no room on its line: the margin after it takes back its
+   width and the gap before it. A caret with room of its own is the last thing
+   on the line, and where the sentence fills the line exactly it wraps and
+   blinks on a line by itself. The page's other two carets are made the same. */
+.hero-caret{display:inline-block;width:2px;height:1em;margin-left:4px;margin-right:-6px;vertical-align:-.14em;background:#e9cd8c}
+/* Three gold bubbles laid over the top of the painted trail, the last of them
+   touching the line's edge. */
+.hero-bub{position:absolute;height:auto;filter:drop-shadow(0 0 4px rgba(233,205,140,.5))}
+.hero-bub-a{left:calc(var(--trail-x) - 12px);top:calc(var(--trail-y) + 26px);width:14px}
+.hero-bub-b{left:calc(var(--trail-x) + 2px);top:calc(var(--trail-y) + 10px);width:10px}
+.hero-bub-c{left:calc(var(--trail-x) + 11px);top:calc(var(--trail-y) - 2px);width:7px}
+@media(prefers-reduced-motion:no-preference){
+  .hero-caret{animation:heroCaret 1.1s steps(1) infinite}
+  .hero-bub{animation:heroBubble 4.6s ease-in-out infinite}
+  .hero-bub-b{animation-delay:.5s}
+  .hero-bub-c{animation-delay:1s}
+}
+@keyframes heroCaret{50%{opacity:0}}
+@keyframes heroBubble{0%,100%{translate:0 3px;opacity:.75}50%{translate:1px -3px;opacity:1}}
+/* Without size containers nothing can be placed by the painting, so the line
+   and its bubbles are left out and the hero is the painting and the words. */
+@supports not (container-type:size){.hero-field,.hero-bub,.hero-field-space{display:none}}
+.hero .eyebrow,.hero-rule .label{color:color-mix(in srgb,var(--paper) 76%,transparent);letter-spacing:.16em}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,3.4vw,44px);align-items:end;justify-items:end;margin-top:auto}
+.hero h1{margin:0;font-family:var(--font);font-weight:300;font-size:clamp(52px,7.2vw,104px);line-height:.88;letter-spacing:-.055em;text-align:right;color:var(--paper);animation:heroIn .85s var(--ease) both}
+.hero h1 .hl{color:var(--hero-accent)}
+@keyframes heroIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero-lede{max-width:44ch;font-size:15.5px;line-height:1.66;color:color-mix(in srgb,var(--paper) 88%,transparent);margin-top:clamp(14px,2vw,22px);margin-left:auto;text-align:right}
+.hero-aside{display:grid;gap:clamp(18px,2.2vw,32px);justify-items:end;text-align:right}
+.hero-cta{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+/* Over the painting a bare label does not read as a link, so this one keeps a
+   hairline outline and an arrow pointing down the page, where it leads. */
+.hero-cta .btn-ghost{display:inline-flex;color:var(--paper);border-color:color-mix(in srgb,var(--paper) 42%,transparent)}
+.hero-cta .btn-ghost .icon{width:15px;height:15px;rotate:90deg;transition:translate .25s var(--ease)}
+@media(hover:hover){
+  .hero-cta .btn-ghost:hover{background:color-mix(in srgb,var(--paper) 12%,transparent);color:var(--hero-accent);border-color:currentColor;letter-spacing:.01em}
+  .hero-cta .btn-ghost:hover .icon{translate:0 3px}
+}
+
+/* The stat strip: one bar of the glass the typed line is made of, cut in four
+   by hairlines. Cream is kept for the masthead; whatever lies on the painting
+   is glass, so the water shows through it. */
+.stat-strip{margin-top:clamp(30px,5vw,52px);display:grid;grid-template-columns:repeat(4,1fr);border:1px solid color-mix(in srgb,var(--paper) 34%,transparent);border-radius:12px;background:color-mix(in srgb,var(--paper) 10%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 18px 44px rgba(10,14,8,.28)}
+.stat-strip>div{padding:clamp(12px,1.4vw,17px) clamp(14px,1.7vw,22px)}
+.stat-strip>div+div{border-left:1px solid color-mix(in srgb,var(--paper) 20%,transparent)}
+/* The labels are small and sit on glass over the painting, whose brighter
+   patches come through: at 70% paper they fell under 4.5 to 1 there. */
+.stat-strip dt{margin-bottom:6px;font:500 9px/1.5 var(--font);letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--paper) 88%,transparent)}
+.stat-strip dd{margin:0;font-size:13px;line-height:1.45;color:var(--paper)}
+
+
+/* ---------- Movements ---------- */
+.movements{margin-top:var(--movement-pad)}
+.movement{padding-block:var(--movement-pad);border-top:1px solid var(--line)}
+.movements .movement:first-of-type{border-top:0}
+/* A gold lotus flourish marks every edge of a movement: one before Vani, one
+   between each pair, one after Smriti. The hairline is redrawn in two halves
+   around it, rather than running through it. */
+.movement{position:relative}
+.movement-ruled{border-top-color:transparent}
+.movement-rule{position:absolute;top:0;left:0;right:0;translate:0 -50%;display:flex;align-items:center;gap:clamp(12px,2vw,22px);pointer-events:none}
+.movement-rule::before,.movement-rule::after{content:'';flex:1;height:1px;background:var(--line)}
+.movement-rule img{display:block;width:clamp(120px,14vw,170px);height:auto}
+.movement-rule-end{top:auto;bottom:0;translate:0 50%}
+.movement-index{flex-shrink:0;display:inline-grid;place-items:center;width:clamp(34px,5vw,46px);height:clamp(34px,5vw,46px);margin-top:clamp(2px,.6vw,9px);border:1px solid var(--line-strong);border-radius:11px;background:var(--surface);box-shadow:var(--raised);color:var(--clay);font:600 14px/1 var(--font);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+/* A movement's name and its meaning sit on their own line above the number
+   and the heading. Class names below still use the movements' earlier English
+   names: keep-* is Kosha, recall-* is Smriti. */
+.movement-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:clamp(14px,2.2vw,26px);row-gap:clamp(12px,1.5vw,20px);margin-top:2px}
+.movement-name{grid-column:1/-1;margin:0;font-size:10px;font-weight:500;line-height:1.4;letter-spacing:.18em;text-transform:uppercase;color:var(--olive)}
+.movement-name span{font-size:12.5px;font-weight:300;letter-spacing:.02em;text-transform:none;color:var(--muted)}
+.movement-name span::before{content:'·';margin:0 .8em 0 .1em;color:var(--line-strong)}
+/* Clay as it is reads 4.2 to 1 at this size on the grain; a little ink in it clears 4.5. */
+#smriti .movement-name{color:color-mix(in srgb,var(--clay) 86%,var(--ink))}
+.movement h2{margin:0;font-family:var(--font);font-weight:300;font-size:clamp(34px,4.8vw,66px);line-height:.94;letter-spacing:-.04em;max-width:18ch;animation:moveIn .75s var(--ease) both}
+@keyframes moveIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.movement h2 span{font-weight:600;color:var(--olive)}
+#smriti h2 span{color:var(--clay)}
+.movement-cols{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:clamp(26px,4.6vw,66px);margin-top:clamp(26px,3.2vw,42px);align-items:start}
+.movement-copy>p{max-width:46ch;font-size:14.5px;line-height:1.7;color:color-mix(in srgb,var(--ink) 88%,var(--paper))}
+.facts{margin:26px 0 0;padding:0;display:grid}
+.facts>div{display:grid;grid-template-columns:minmax(92px,128px) minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent)}
+.facts>div:last-child{border-bottom:1px solid color-mix(in srgb,var(--line) 72%,transparent)}
+.facts dt{font:9.5px/1.5 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--olive);padding-top:2px;font-weight:500}
+.facts dd{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted);letter-spacing:0}
+
+/* ---------- Plates ---------- */
+.plate{margin:0;padding:clamp(20px,2.4vw,30px);border:1px solid var(--line);border-radius:13px;background:var(--white);box-shadow:var(--shadow)}
+.plate-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.plate figcaption{margin-top:16px;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--line) 72%,transparent);font-size:10.5px;line-height:1.7;color:var(--muted);letter-spacing:0}
+
+.plate-doc{display:grid;gap:11px;padding:6px 2px 2px}
+.plate-doc span{display:block;height:7px;border-radius:99px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.plate-doc .short{width:62%}
+.plate-doc .mid{width:82%}
+/* The line just dictated, landed at the cursor of whatever app was open. */
+.plate-typed{margin:14px 0 0;padding:0 2px;font-size:14px;line-height:1.5;color:var(--ink)}
+.plate-caret{display:inline-block;width:1.5px;height:1.05em;margin-left:2px;margin-right:-3.5px;vertical-align:-.16em;background:var(--clay);animation:plateCaret 1.1s steps(2,start) infinite}
+@keyframes plateCaret{50%{opacity:0}}
+.press{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:11px;color:var(--muted)}
+.press span{display:inline-flex;align-items:center;gap:7px}
+.press kbd{padding:2px 7px;border:1px solid var(--line);border-radius:5px;background:var(--surface);box-shadow:0 1px 0 var(--line);font:500 9.5px var(--font);letter-spacing:.04em;color:var(--ink)}
+
+
+/* ---------- Keep: a note, annotated ---------- */
+/* One dictated message as it was typed, with four small numbers in it. Beside
+   it, the movement's four facts, each keyed by number to the word that proves
+   it. The margin is the facts: there is no separate row of them. */
+.keep-note-wrap{margin-top:clamp(40px,5.4vw,70px);display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);gap:clamp(22px,3.8vw,54px);align-items:start}
+.keep-note-wrap .plate{position:relative;max-width:none}
+/* A bud and its leaf, risen from behind the note. */
+.keep-sprig{position:absolute;right:clamp(18px,3vw,40px);bottom:calc(100% - 34px);width:clamp(40px,4.4vw,54px);height:auto;filter:drop-shadow(0 10px 12px rgba(25,26,19,.14));pointer-events:none}
+.keep-note-label{justify-content:flex-start}
+.keep-note-label span+span::before{content:'·';margin-right:12px;color:var(--line-strong)}
+.keep-text{font-size:clamp(19px,2.5vw,31px);font-weight:300;line-height:1.28;letter-spacing:-.028em;color:var(--ink)}
+.keep-text b{font-weight:600;color:var(--olive)}
+/* The snippet's two lines: marked as one thing that arrived whole. */
+.keep-sign{border-bottom:1px dashed color-mix(in srgb,var(--olive) 60%,transparent);color:var(--olive);font-weight:500}
+/* The numbers: the same small tile in the message and in the margin. */
+.keep-text sup,.keep-margin i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);font:600 9px/1 var(--font);font-style:normal;letter-spacing:0;color:var(--clay);font-variant-numeric:tabular-nums}
+.keep-text sup{margin-left:4px;vertical-align:.9em}
+.keep-margin{margin:0;padding:0;list-style:none;display:grid;border-top:1px solid var(--line)}
+.keep-margin li{display:grid;grid-template-columns:17px minmax(0,1fr);gap:13px;align-items:start;padding:13px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 72%,transparent)}
+.keep-margin i{margin-top:3px}
+.keep-term{display:block;margin-bottom:4px;font:500 9.5px/1.5 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+.keep-margin strong{display:block;font-size:14.5px;font-weight:500;letter-spacing:-.01em;line-height:1.35;color:var(--ink)}
+.keep-detail{display:block;margin-top:3px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+@media(max-width:1020px){
+  .keep-note-wrap{grid-template-columns:1fr;gap:26px}
+  .keep-note-wrap .plate,.keep-margin{max-width:560px}
+}
+
+.meeting-title{margin:0 0 14px;font-family:var(--font);font-size:clamp(20px,2.4vw,27px);font-weight:400;letter-spacing:-.022em;color:var(--ink)}
+.decision{margin-top:15px;padding:11px 13px;border-left:2px solid var(--olive);background:color-mix(in srgb,var(--olive-soft) 50%,transparent);border-radius:0 8px 8px 0}
+.decision .label{display:block;font-size:8.5px;letter-spacing:.15em;color:var(--olive);margin-bottom:5px;font-weight:500}
+.decision p{margin:0;font-size:11.5px;line-height:1.6;color:var(--ink)}
+
+/* ---------- Recall: kept, then asked for ---------- */
+/* The third movement is laid out on its own. Its paragraph stands beside the
+   heading; beneath them are two halves. On the left, the meeting as it was
+   kept: a transcript with a name on every line, and a second card for what it
+   left behind. On the right, the same meeting recalled: a question put to every
+   kept conversation, and the answer with the lines it came from. */
+.movement-top-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:20px clamp(26px,4.6vw,66px);align-items:end}
+.movement-lede{margin:0;max-width:46ch;font-size:14.5px;line-height:1.7;color:color-mix(in srgb,var(--ink) 88%,var(--paper))}
+.recall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(26px,4.6vw,66px);align-items:start;margin-top:clamp(30px,4vw,52px)}
+.recall .meeting-title{margin-bottom:14px}
+
+/* Left: who said what. */
+.recall-kept{position:relative;padding-bottom:6px}
+.said{border-top:1px solid var(--line)}
+.said>div{display:grid;grid-template-columns:38px 78px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 64%,transparent)}
+.said-time{justify-self:end;padding-top:6px;font-size:9px;font-weight:500;letter-spacing:.07em;color:var(--clay);font-variant-numeric:tabular-nums}
+.said-who{display:inline-flex;align-items:center;gap:7px;padding-top:2px;font-size:11px;font-weight:500;color:var(--ink)}
+.said-who i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--who);color:#fff;font:600 9px/1 var(--font);font-style:normal}
+.said p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink)}
+/* The second card is laid over the first one's corner: what the meeting left. */
+.recall-after{position:relative;z-index:2;width:min(86%,430px);margin:-34px -14px 0 auto;padding:clamp(16px,2vw,22px)}
+.recall-after>.label{display:block;margin-bottom:11px;font-size:9px;letter-spacing:.16em;font-weight:500}
+.recall-after .decision{margin-top:0}
+.steps{margin:13px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+.steps li{position:relative;padding-left:16px;font-size:12px;line-height:1.5;color:var(--ink)}
+.steps li::before{content:'';position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--olive)}
+/* A petal come to rest on the card: the one thing that fell out of the talk. */
+.recall-petal{position:absolute;right:-18px;top:-26px;width:52px;height:auto;rotate:18deg;filter:drop-shadow(0 8px 10px rgba(25,26,19,.16))}
+
+/* Right: asking. Kept conversations fan out behind the question. Each card
+   starts a full row below the one before (--y, set in index.astro), so every
+   title and date can be read whole however its card is turned, and each is
+   long enough to run on under the question. --stack is where the last card's
+   row ends: the question starts there. */
+.recall-ask{--stack:120px;position:relative;padding-top:var(--stack)}
+.kept-stack{position:absolute;inset:0 0 auto 0;height:var(--stack)}
+.kept-card{position:absolute;left:var(--x);top:var(--y);width:72%;display:flex;justify-content:space-between;gap:14px;padding:12px 16px 84px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 10px 26px rgba(25,26,19,.08);rotate:var(--turn);font-size:11.5px;color:var(--ink)}
+.kept-card span:last-child{padding-top:2px;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ask-bar{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:15px 16px;border:1px solid var(--line-strong);border-radius:13px;background:var(--white);box-shadow:0 16px 40px rgba(25,26,19,.13)}
+.ask-bar svg{flex-shrink:0;width:17px;height:17px;fill:none;stroke:var(--olive);stroke-width:1.9;stroke-linecap:round}
+.ask-q{flex:1;font-size:15px;line-height:1.3;color:var(--ink)}
+.ask-q::after{content:'';display:inline-block;width:1.5px;height:1.05em;margin-left:3px;margin-right:-4.5px;vertical-align:-.16em;background:var(--clay);animation:askCaret 1.1s steps(2,start) infinite}
+@keyframes askCaret{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.ask-q::after{animation:none}}
+.ask-bar kbd{flex-shrink:0;padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);font:500 10px var(--font);color:var(--muted)}
+.ask-answer{position:relative;z-index:1;margin:-10px 0 0;padding-top:clamp(26px,3vw,34px)}
+.ask-from{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ask-from img{display:block;width:30px;height:auto}
+.ask-from .label{font-size:9px;letter-spacing:.16em;font-weight:500}
+.ask-say{margin:0;font-size:clamp(19px,2.3vw,25px);font-weight:400;line-height:1.25;letter-spacing:-.02em;color:var(--ink)}
+
+/* The three facts run across the foot of the movement. */
+.facts-across{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(18px,3vw,44px);margin-top:clamp(40px,5vw,62px)}
+.facts-across>div{grid-template-columns:1fr;gap:5px;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 72%,transparent)}
+
+@media(max-width:1020px){
+  .movement-top-split{grid-template-columns:1fr}
+  .recall{grid-template-columns:1fr;gap:clamp(34px,6vw,48px)}
+  .recall-kept,.recall-ask{max-width:520px}
+}
+@media(max-width:600px){
+  .movement-lede{font-size:13px}
+  .said>div{grid-template-columns:34px minmax(0,1fr);row-gap:3px}
+  .said p{grid-column:2}
+  .recall-after{width:auto;margin:14px 0 0}
+  .recall-petal{right:-6px}
+  .kept-card{width:84%}
+  .ask-q{font-size:13px}
+  .facts-across{grid-template-columns:1fr}
+  .facts-across>div{padding:11px 0}
+  .facts-across>div:not(:last-child){border-bottom:0}
+}
+
+/* ---------- Promise ---------- */
+.promise{--promise-foot:clamp(46px,7vw,92px);position:relative;margin-top:clamp(22px,4.4vw,52px);padding-block:clamp(46px,7vw,92px) var(--promise-foot);border-block:1px solid var(--line);background-color:var(--band);backdrop-filter:blur(2px)}
+/* As the last section the band runs on under the footer: it is 64px longer,
+   the depth of the footer's wave, and pulled up by the same amount, so the
+   footer lies over its foot. Through the wave's troughs you see the band and
+   whatever stands in it, which is what lets the plants below rise out of the
+   water. */
+.promise:last-child{--promise-foot:calc(clamp(46px,7vw,92px) + 64px);margin-bottom:-64px;border-bottom:0}
+/* Directly under the leather band the two full-width bands simply meet: a
+   strip of paper between them would read as a stripe. */
+.closing+.promise{margin-top:0;border-top:0}
+.promise-inner{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,5vw,84px);align-items:start}
+.promise-head{display:flex;flex-direction:column;gap:9px}
+.promise-head .eyebrow{color:var(--muted);letter-spacing:.16em}
+.promise-head h2{margin:0;font-family:var(--font);font-weight:300;font-size:clamp(32px,4vw,58px);line-height:.98;letter-spacing:-.04em;color:var(--ink);animation:heroIn .85s var(--ease) both}
+.promise-head h2 span{font-weight:600;color:var(--olive)}
+/* A stand of lotus, buds and leaves at the foot of the band. Each stem runs to
+   the band's very bottom, under the footer, so the moving wave hides where it
+   ends. The stand is one block with a fixed shape and every plant is placed
+   in percentages of it, so it scales as a single picture. It hangs half a
+   margin outside the column, as the hero's figure does. */
+.promise-inner{position:relative}
+.promise-head,.promise-ledger{position:relative;z-index:1}
+.promise-reeds{position:absolute;z-index:0;left:calc(clamp(22px,5vw,80px) / 2);bottom:calc(-1 * var(--promise-foot));width:min(36vw,452px);aspect-ratio:452/330;pointer-events:none}
+.promise-reeds img{position:absolute;bottom:0;display:block;height:auto;max-width:none}
+.promise-reeds .reed-leaf-a{left:0;width:39%;--foot:56.3%;--sway:1.6deg;--sway-time:4.25s;--sway-start:-.75s}
+.promise-reeds .reed-leaf-b{left:50%;bottom:1%;width:23%;--foot:28.7%;--sway:2.4deg;--sway-time:3.5s;--sway-start:-1.9s}
+.promise-reeds .reed-lotus{left:27%;width:32%;--foot:30.2%;--sway:2.3deg;--sway-time:4.75s;--sway-start:-.25s}
+.promise-reeds .reed-bud-a{left:63%;width:10.2%;--foot:61.4%;--sway:3.3deg;--sway-time:3.25s;--sway-start:-1.4s}
+.promise-reeds .reed-sprig{left:73%;width:16.5%;--foot:16.7%;--sway:2.8deg;--sway-time:3.9s;--sway-start:-2.6s}
+.promise-reeds .reed-bud-b{left:91%;width:7.8%;--foot:38.8%;--sway:3.8deg;--sway-time:3s;--sway-start:-1.05s}
+.promise-reeds .reed-bubble{bottom:auto;animation:reedDrift 3.4s ease-in-out infinite alternate}
+.promise-reeds .reed-bubble-a{left:62%;top:8%;width:3.6%}
+.promise-reeds .reed-bubble-b{left:68%;top:0;width:2.4%;animation-duration:2.7s;animation-delay:-1.25s}
+/* A light wind. Each plant leans from the point where its stem meets the
+   ground (--foot, measured on each cut-out), a little further downwind than
+   back, and each keeps its own time (--sway-time, --sway-start), so the stand
+   never moves as one. Slighter plants lean further (--sway). The footer's wave
+   covers the feet, so nothing is seen to hinge. */
+.promise-reeds img{transform-origin:var(--foot,50%) 100%;animation:reedSway var(--sway-time,6s) ease-in-out var(--sway-start,0s) infinite alternate}
+@keyframes reedSway{from{rotate:calc(var(--sway,1.2deg) * -.35)}to{rotate:var(--sway,1.2deg)}}
+@keyframes reedDrift{from{translate:-1px 4px}to{translate:3px -6px}}
+@media(prefers-reduced-motion:reduce){.promise-reeds img,.promise-reeds .reed-bubble{animation:none}}
+.promise-ledger{margin:4px 0 0;display:grid;grid-template-columns:1fr;border-bottom:1px solid var(--line)}
+.promise-ledger>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;padding:15px 0;border-top:1px solid var(--line)}
+.promise-ledger dt{font:9.5px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);padding-top:3px;font-weight:500}
+.promise-ledger dd{margin:0;font-size:12.5px;line-height:1.66;color:var(--muted);max-width:52ch;letter-spacing:0;text-wrap:pretty}
+/* Medium screens: the ledger lies under the heading with the full width to
+   itself, so it takes two columns. They share one set of hairlines, so the
+   gutter is padding inside the left-hand cell; a grid gap would break the lines. */
+@media(min-width:720px) and (max-width:1020px){
+  .promise-ledger{grid-template-columns:1fr 1fr}
+  .promise-ledger>div:nth-child(odd){padding-right:clamp(24px,4vw,36px)}
+}
+/* Wide screens: the ledger stands beside the heading as one column of four
+   rows. Stretched to the heading column's height (the heading plus the room
+   kept under it for the plants), its rows share the spare room evenly. */
+@media(min-width:1021px){
+  .promise-inner{align-items:stretch}
+  .promise-head{padding-bottom:clamp(170px,23vw,292px)}   /* room for the plants beneath the heading */
+  .promise-ledger{margin-top:0}
+  .promise-ledger>div{grid-template-columns:132px minmax(0,1fr);gap:22px;padding:16px 0}
+  .promise-ledger dt{font-size:10px;padding-top:4px}
+  .promise-ledger dd{font-size:14px}
+}
+
+/* ---------- Closing: the download band ---------- */
+/* The last word and the download share one leather band that runs to the edges
+   of the screen. All six builds stand in it as a row of tiles, with no menu to
+   open; the one for the visitor's machine is lit. The page's Download buttons
+   scroll here. */
+.closing{position:relative;margin-top:var(--movement-pad);padding-block:clamp(40px,5.6vw,78px) clamp(36px,4.6vw,62px);scroll-margin-top:90px;color:#f3f0e5;background-color:#2b3427}
+/* Two layers painted behind the content, both as wide as the band. */
+.closing-swatch-bg,.closing-stage{position:absolute;inset:0;z-index:0}
+.closing-inner{position:relative;z-index:1}
+
+/* Layer one, the printed leather, unveils from one point. 2B3427-tile.webp is
+   the centre 1920x832 of a mirrored sheet, so it must stay
+   `background-position:center`: centred, it covers this band and the footer
+   (on screens up to 1920px wide) without repeating; beyond that it repeats
+   across its own mirror lines, so the joins stay invisible. */
+.closing-swatch-bg{
+  background-image:url(/textures/2B3427-tile.webp);
+  background-size:auto;background-position:center;background-repeat:repeat;
+  background-color:#2b3427;
+  clip-path:circle(0% at 12% 88%);
+}
+.closing.is-in .closing-swatch-bg{animation:swatchUnveil 1.5s var(--ease) forwards}
+@keyframes swatchUnveil{to{clip-path:circle(150% at 12% 88%)}}
+@media(prefers-reduced-motion:reduce){
+  .closing-swatch-bg{clip-path:none;animation:none!important}
+}
+
+/* Layer two, the stage: two lily pads and a bubble adrift above the lead. It
+   clips at the band's own edges, but lays its pieces out in a box that matches
+   the column, so they keep their place however wide the screen is. The plants
+   that used to stand here now rise from the Promise band below. */
+.closing-stage{overflow:hidden;pointer-events:none}
+.closing-stage>.shell,.closing-stage-box{height:100%}
+.closing-stage-box{position:relative}
+.closing-art{position:absolute;inset:0;transition:opacity 1.4s var(--ease) .35s}
+.has-js .closing:not(.is-in) .closing-art{opacity:0}
+.closing-art img{position:absolute;display:block;height:auto;max-width:none}
+.closing-art .art-pad{right:0;top:clamp(18px,2.8vw,38px);width:clamp(84px,9vw,128px);filter:drop-shadow(0 10px 12px rgba(8,12,6,.34))}
+.closing-art .art-pad-round{right:14%;top:clamp(40px,5.4vw,74px);width:clamp(48px,5.2vw,74px);filter:drop-shadow(0 10px 12px rgba(8,12,6,.34))}
+.closing-art .art-bubble{right:11.4%;top:clamp(20px,2.6vw,36px);width:12px;opacity:.9}
+
+/* The words: kicker and title on the left, the lead set low on the right. */
+.closing-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end;margin-bottom:clamp(26px,3.6vw,48px)}
+.closing-kicker{margin:0 0 clamp(14px,2vw,24px);font-size:9px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#a9ba8a}
+.closing-title{margin:0;font-family:var(--font);font-weight:300;font-size:clamp(34px,5.6vw,74px);line-height:.92;letter-spacing:-.055em;color:#f3f0e5}
+.closing-title em{font-style:normal;font-weight:600;color:#dda57c}
+.closing-lead{margin:0;max-width:34ch;font-size:clamp(11.5px,1.15vw,13px);line-height:1.7;color:#c1c1b6;letter-spacing:.005em}
+
+/* The shelf: one tile per build. A tile is a toggle button; the pressed one is
+   the build the command and the Download button below refer to. site.js reads
+   each tile's data attributes, so the builds are listed once, in index.astro. */
+.shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,12px)}
+.shelf-tile{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;justify-items:start;gap:3px;padding:16px 14px 14px;border:1px solid rgba(243,240,229,.2);border-radius:11px;background:rgba(243,240,229,.04);color:#f3f0e5;text-align:left;transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .25s var(--ease)}
+@media(hover:hover){.shelf-tile:hover{border-color:rgba(243,240,229,.5);transform:translateY(-2px)}}
+.shelf-tile:focus-visible{outline:2px solid #dda57c;outline-offset:3px}
+/* Each mark sits on its own light chip: the full-colour ones (Debian's red)
+   would sink into the leather, and they cannot be tinted like the others. */
+.shelf-badge{display:grid;place-items:center;width:34px;height:34px;margin-bottom:12px;border-radius:9px;background:#f3f0e5}
+.shelf-badge img{display:block;width:20px;height:20px;object-fit:contain}
+.shelf-name{font-size:14px;font-weight:500;line-height:1.2}
+.shelf-sub{font-size:10.5px;line-height:1.3;color:rgba(243,240,229,.62);text-wrap:balance}
+.shelf-fmt{margin-top:9px;font-size:8.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,240,229,.7)}
+.shelf-tile[aria-pressed="true"]{background:#f3f0e5;border-color:#f3f0e5;color:#2b3427;box-shadow:0 14px 30px rgba(8,12,6,.3)}
+.shelf-tile[aria-pressed="true"] .shelf-sub,.shelf-tile[aria-pressed="true"] .shelf-fmt{color:rgba(43,52,39,.7)}
+.shelf-tile[aria-pressed="true"] .shelf-badge{background:#fff;box-shadow:0 0 0 1px var(--line)}
+/* Added by site.js to the tile for the visitor's own machine. */
+.shelf-tag{position:absolute;right:10px;top:10px;padding:2px 6px;border-radius:99px;background:var(--olive);color:var(--white);font-size:7.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+
+.shelf-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-top:clamp(12px,1.4vw,16px)}
+.shelf-note{margin:0;align-self:center;max-width:62ch;font-size:12.5px;line-height:1.6;color:rgba(243,240,229,.74)}
+/* The chosen build, named beside the note. Until a build is published there
+   is nothing to press, so this is set as plain words: an outline around it
+   read as a button that did nothing. When there is a file, it becomes a link
+   and can take a button's shape again. */
+.shelf-go{margin:0;align-self:center;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:2px 11px;color:#f3f0e5;font-size:13px;font-weight:500;line-height:1.5;white-space:nowrap}
+.shelf-go small{font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#e9cd8c}
+.shelf-signed{margin:14px 0 0;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,240,229,.66)}
+
+@media(max-width:900px){
+  .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .closing-art{display:none}
+}
+@media(max-width:600px){
+  .closing-top{grid-template-columns:1fr}
+  .closing-title{font-size:clamp(32px,10vw,44px)}
+  .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shelf-tile{padding:13px 11px 11px}
+  .shelf-bar{grid-template-columns:1fr}
+  .shelf-go{justify-content:flex-start}
+}
+
+/* ---------- Colophon ---------- */
+.colophon{
+  --cf-bg:#2b3427;
+  --cf-ink:#f3f0e5;
+  --cf-line:rgba(243,240,229,.15);
+  --cf-accent:#dda57c;
+  --olive-light:#a9ba8a;
+  --footer-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1800 80' preserveAspectRatio='none'%3E%3Cpath d='M0.0 49.5 C57.1 49.5 88.8 67.5 136.5 65.2 C184.3 62.9 228.9 35.1 286.5 35.7 C344.1 36.3 426.4 65.9 482.0 68.8 C537.7 71.6 573.3 53.5 620.3 52.7 C667.2 52.0 714.2 64.6 763.7 64.3 C813.2 64.1 874.4 51.5 917.2 51.3 C959.9 51.0 979.1 63.8 1020.2 62.6 C1061.4 61.5 1113.8 43.7 1164.2 44.5 C1214.7 45.4 1266.7 67.6 1323.0 67.7 C1379.3 67.8 1456.9 45.6 1502.1 45.1 C1547.2 44.7 1544.2 64.4 1593.8 65.1 C1643.5 65.9 1742.9 49.5 1800.0 49.5 V80 H0 Z' fill='%23fff'/%3E%3C/svg%3E");
+  --footer-line:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1800 80' preserveAspectRatio='none'%3E%3Cpath d='M0.0 49.5 C57.1 49.5 88.8 67.5 136.5 65.2 C184.3 62.9 228.9 35.1 286.5 35.7 C344.1 36.3 426.4 65.9 482.0 68.8 C537.7 71.6 573.3 53.5 620.3 52.7 C667.2 52.0 714.2 64.6 763.7 64.3 C813.2 64.1 874.4 51.5 917.2 51.3 C959.9 51.0 979.1 63.8 1020.2 62.6 C1061.4 61.5 1113.8 43.7 1164.2 44.5 C1214.7 45.4 1266.7 67.6 1323.0 67.7 C1379.3 67.8 1456.9 45.6 1502.1 45.1 C1547.2 44.7 1544.2 64.4 1593.8 65.1 C1643.5 65.9 1742.9 49.5 1800.0 49.5' fill='none' stroke='%239fa87e' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --wave-span:1800px;
+
+  position:relative;
+  overflow:hidden;
+  color:var(--cf-ink);
+}
+[data-theme="dark"] .colophon{--cf-bg:#181b14}
+.colophon a:focus-visible{outline-color:var(--cf-accent)}
+
+/* ---------- Morphing edge footer ---------- */
+/* One irregular wave, seamless at its ends, flows continuously to the right.
+   The tile is 1800u wide — wider than most viewports — so the repeat is not
+   visible, and one full span of travel returns to a pixel-identical frame. */
+.edge-morph{position:absolute;top:0;left:0;right:0;z-index:2;height:64px;overflow:hidden;background:transparent;line-height:0;pointer-events:none;
+  background-image:var(--footer-line);
+  background-size:var(--wave-span) 64px;
+  background-repeat:repeat-x;
+  background-position:0 top;
+  animation:waveFlow 60s linear infinite;
+}
+@keyframes waveFlow{
+  from{background-position:0 top}
+  to{background-position:var(--wave-span) top}
+}
+/* the footer surface flows with the line so silhouette and fill stay locked */
+.foot-large{animation:waveFlowMask 60s linear infinite}
+@keyframes waveFlowMask{
+  from{-webkit-mask-position:0 0,0 64px;mask-position:0 0,0 64px}
+  to{-webkit-mask-position:var(--wave-span) 0,0 64px;mask-position:var(--wave-span) 0,0 64px}
+}
+@media (prefers-reduced-motion: reduce){
+  .edge-morph,.foot-large{animation:none!important}
+}
+.foot-large{
+  /* Size of the marquee quote. */
+  --foot-quote:clamp(24px,3.6vw,40px);
+  /* One surface: the footer background is clipped by the wave mask, so the
+     edge and the body share the same fill. The hairline is an SVG overlay. */
+  position:relative;
+  /* Texture fills the masked surface edge to edge; the flat colour stays as
+     the fallback and the mean of the image is #2B3427-ish. */
+  background-color:var(--cf-bg);
+  background-image:url(/textures/2B3427-tile.webp);
+  background-size:auto;
+  background-position:center;
+  background-repeat:repeat;
+  color:var(--cf-ink);
+  padding:calc(64px + clamp(28px,4vw,40px)) clamp(24px,4vw,48px) clamp(24px,3.4vw,34px);
+  overflow:hidden;
+  -webkit-mask-image:var(--footer-wave),linear-gradient(#000,#000);
+  -webkit-mask-size:var(--wave-span) 64px,100% calc(100% - 64px);
+  -webkit-mask-position:0 0,0 64px;
+  -webkit-mask-repeat:repeat-x,no-repeat;
+  -webkit-mask-composite:source-over;
+  mask-image:var(--footer-wave),linear-gradient(#000,#000);
+  mask-size:var(--wave-span) 64px,100% calc(100% - 64px);
+  mask-position:0 0,0 64px;
+  mask-repeat:repeat-x,no-repeat;
+  mask-composite:add;
+}
+.foot-large .marquee{overflow:hidden;white-space:nowrap}
+.foot-large .marquee-track{display:inline-block;white-space:nowrap;animation:marquee 16s linear infinite}
+.foot-large .big{display:inline-block;font-size:var(--foot-quote);font-weight:300;line-height:1.05;letter-spacing:-.04em;padding-right:2ch}
+.foot-large .big em{font-style:normal;font-weight:600;color:var(--olive-light, #a9ba8a)}
+.foot-large .row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:clamp(18px,2.8vw,30px);padding-top:clamp(14px,2vw,22px);border-top:1px solid var(--cf-line)}
+/* The same logo as the masthead, at the same size (--logo-* on :root). It is
+   inline-block, not inline-flex as in the masthead, so the anchor's baseline
+   is the word's text baseline and the row can line the credit up with it; a
+   flex container would offer the mark's edge instead. The vertical-align sum
+   puts the mark's middle on the word's middle, as centring does up there. */
+.foot-large .brand{color:var(--cf-ink);font-size:var(--logo-word);display:inline-block;line-height:1;font-weight:500;letter-spacing:-.06em;white-space:nowrap}
+.foot-large .brand-mark{display:inline-block;width:var(--logo-mark-w);height:var(--logo-mark-h);object-fit:contain;margin-right:var(--logo-gap);vertical-align:calc(.37em - var(--logo-mark-h) / 2)}
+.foot-large .foot-credit{font-size:14px;color:var(--cf-ink);opacity:.75;letter-spacing:.02em}
+/* Four copies in the track: one copy of travel is a seamless loop at the original speed. */
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-25%)}}
+
+/* ---------- Motion / reveal ---------- */
+/* Hidden only once scripts are running (.has-js), so the page still reads without them. */
+.scroll-reveal{transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.has-js .scroll-reveal{opacity:0;transform:translateY(22px)}
+.has-js .scroll-reveal.visible{opacity:1;transform:none}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .masthead-line::before{animation:none!important}
+  *,[data-theme="dark"] *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .scroll-reveal{animation:none!important;opacity:1;transform:none;filter:none}
+  .plate-caret{animation:none!important}
+}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1020px){
+  .hero-rule{grid-template-columns:1fr;gap:14px}
+  .hero-rule .label{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:24px;align-items:start}
+  .hero h1{font-size:clamp(50px,9.6vw,92px);line-height:.92}
+  .hero-aside{max-width:440px}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .stat-strip>div:nth-child(odd){border-left:0}
+  .stat-strip>div:nth-child(n+3){border-top:1px solid color-mix(in srgb,var(--paper) 20%,transparent)}
+  .movement-cols{grid-template-columns:1fr;gap:26px}
+  .plate{max-width:520px}
+  .promise-inner{grid-template-columns:1fr;gap:30px}
+  .promise:last-child{--promise-foot:calc(64px + min(62vw,250px))}
+  .promise-reeds{left:auto;right:4vw;width:min(84vw,360px)}
+}
+
+@media(max-width:820px){
+  .masthead-nav{--nav-gap:28px}
+  .masthead-download{padding:6px 11px}
+  .movement-head{column-gap:12px}
+  .movement-index{width:32px;height:32px;font-size:12px;margin-top:3px}
+  .movement h2{max-width:24ch}
+  .facts>div{grid-template-columns:96px 1fr;gap:10px}
+  /* Facts in a row across the foot are narrow columns: the term stays above. */
+  .facts-across>div{grid-template-columns:1fr;gap:5px}
+}
+
+@media(max-width:600px){
+  .masthead{--mh-bar:48px;--mh-wave:18px}
+  .masthead-inner{gap:8px;padding-inline:16px}
+  :root{--logo-word:23px;--logo-mark-w:22px;--logo-mark-h:26px;--logo-gap:8px}
+  .masthead-nav{--nav-gap:19px;--nav-track:.14em;font-size:10px}
+  .masthead-download{padding:5px 9px;font-size:11px}
+  .masthead-download svg{display:none}
+  /* Portrait art: open water up top for the type, the figure below it. The gap
+     under the headline is a window onto her, so the stats never cover her. */
+  /* Tall enough for the line to clear the paragraph above it: the painting
+     hangs from the foot, so more height lowers the line. Found by measuring. */
+  .hero{--masthead-clear:66px;--hero-top:18px;min-height:max(100svh,944px)}
+  /* The portrait painting sits on the hero's foot, 62% across, so its points
+     are counted up from there. The line's foot rests on the trail, part-way
+     above her lips; the words keep to the open water over it.
+     Below 360px the hero grows taller as the screen narrows, the painting is
+     drawn larger, and the figure drifts right until the bubble trail leaves
+     the typed line. --shift moves the painting back left, a little more for
+     each pixel narrower; it is zero from 360px up. The same length is taken
+     off the painting's place and off the sum that finds its points. */
+  .hero-scene{--r:.5628;--tx:.8;--ty:.49;--shift:max(0px,calc((360px - 100vw) * .7));
+    --trail-x:calc((100cqw - var(--iw)) * .62 - var(--shift) + var(--tx) * var(--iw));--trail-y:calc(100cqh - var(--ih) * (1 - var(--ty)));
+    background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 64%,transparent) 0%,color-mix(in srgb,var(--ink) 40%,transparent) 30%,transparent 50%),linear-gradient(180deg,transparent 76%,color-mix(in srgb,var(--ink) 42%,transparent) 100%),url(/textures/hero-mobile.webp);background-size:100% 100%,100% 100%,cover;background-position:center,center,calc(62% - var(--shift)) bottom}
+  .hero-field-space{display:none}
+  .hero-field{left:var(--edge);right:var(--edge);width:auto;top:calc(var(--trail-y) - 6px);translate:0 -100%;padding:11px 14px}
+  .hero-field p{font-size:clamp(15px,4.4vw,18px)}
+  .hero-bub-a{left:calc(var(--trail-x) - 13px);top:calc(var(--trail-y) + 17px);width:11px}
+  .hero-bub-b{left:calc(var(--trail-x) + 2px);top:calc(var(--trail-y) + 6px);width:8px}
+  .hero-bub-c{left:calc(var(--trail-x) - 5px);top:calc(var(--trail-y) - 3px);width:6px}
+  .hero-grid{margin-top:14px;margin-bottom:max(calc(90.6vw - 92px),150px)}
+  .hero h1{font-size:clamp(42px,11vw,62px);line-height:.9;letter-spacing:-.04em}
+  .hero-lede{font-size:13.5px}
+  .stat-strip{margin-top:auto}
+  .stat-strip>div{padding:11px 14px}
+  :root{--movement-pad:40px}
+  .movement h2{font-size:clamp(28px,7.6vw,38px)}
+  .movement-copy>p{font-size:13px}
+  .facts>div{grid-template-columns:1fr;gap:3px}
+  .facts dt{padding-top:0}
+  .promise-ledger{grid-template-columns:1fr;gap:4px}
+  .promise-ledger>div{grid-template-columns:1fr;gap:6px;padding:13px 0}
+  /* Small print, on a phone. Nothing here is under 10px and nothing set as a
+     sentence is under 12px. Labels in capitals stop at 10px because capitals
+     are read at their full height: at 10px they stand as tall as the small
+     letters of 14px text. Wider screens keep the finer sizes above. */
+  .hero-field-label,.stat-strip dt,.plate-label,.facts dt,.keep-term,.promise-ledger dt,.decision .label,.recall-after>.label,.ask-from .label,.kept-card span:last-child,.closing-kicker,.shelf-fmt,.shelf-go small,.shelf-signed,.said-time,.keep-text sup,.keep-margin i,.said-who i{font-size:10px}
+  .press kbd{font-size:10.5px}
+  .plate figcaption,.press,.said-who,.kept-card,.shelf-sub{font-size:12px}
+  .decision p{font-size:12.5px}
+  .closing-lead{font-size:13px}
+}
+
+/* A phone held sideways, or any window this short. The typed line is placed
+   by the painting and the headline starts a fixed way under it, so on a short
+   screen the headline's second line fell off the foot. It is sized by the
+   screen's height here, which keeps both lines on the first screen. Narrower
+   than 601px the hero is the upright one, with its headline at the top. */
+@media(max-height:480px) and (min-width:601px){
+  .hero h1{font-size:clamp(38px,14vh,64px)}
+}
+
+/* Narrowest phones. Must follow the 600px block: it restyles the same selectors. */
+@media(max-width:380px){
+  .masthead{--mh-bar:46px;--mh-wave:16px}
+  .masthead-inner{gap:6px;padding-inline:12px}
+  :root{--logo-word:20px;--logo-mark-w:19px;--logo-mark-h:22px;--logo-gap:7px}
+  /* Two rows have no more room than this on the narrowest phones, and are
+     set one size under the 10px kept everywhere else: the bar's three words,
+     and a plate's label, which must stay on one line. */
+  .masthead-nav{--nav-gap:15px;--nav-track:.12em;font-size:9px}
+  .plate-label{font-size:9px;letter-spacing:.12em}
+  .masthead-download{padding:5px 8px;font-size:10.5px}
+  .hero{--masthead-clear:62px;min-height:max(100svh,956px,calc(1700px - 200vw))}
+  /* The note's label runs the full width here, under where the sprig stands.
+     The sprig is lifted until its stem ends in the note's top margin, above
+     the label, instead of running through its last words. */
+  .keep-sprig{bottom:calc(100% - 16px)}
+}

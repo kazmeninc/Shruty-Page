@@ -1,0 +1,61 @@
+---
+import "../styles/site.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+// What another app shows for a shared link: a card with a picture, drawn by
+// scripts/share-picture.mjs. The app fetches the picture itself and most take
+// only a whole address, so it is built from `site` in astro.config.mjs. Until
+// that is set the page names the picture by its path, which only some apps
+// follow, and leaves out the two lines that are the page's own address.
+const address = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const picture = Astro.site ? new URL("/og-image.jpg", Astro.site).href : "/og-image.jpg";
+const pictureSays =
+  "A painting of a woman under water among lotus leaves. Bubbles rise from her lips to a line of typed text: Running ten minutes late, start without me. Beside her, the words: Say it. It’s written.";
+---
+
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-lock="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f1e9" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    {/* The icon a phone puts on its home screen; the manifest names the same
+        one for Android. */}
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {address && <link rel="canonical" href={address} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Shruty" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {address && <meta property="og:url" content={address} />}
+    <meta property="og:image" content={picture} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={pictureSays} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {/* Outfit is served from this site (see the top of site.css). The one file
+        nearly every visitor needs is fetched early, so text does not first
+        show in a fallback face. */}
+    <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <script src="/scripts/brand.js" defer></script>
+    <script src="/scripts/site.js" defer></script>
+  </head>
+
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to the page</a>
+    <slot />
+  </body>
+</html>
