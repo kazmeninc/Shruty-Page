@@ -61,9 +61,10 @@ export class Landing {
   get chosenBuild(): Locator {
     return this.shelf.getByRole("button", { pressed: true });
   }
-  /** The line under the builds that names the chosen one. */
+  /** The line under the builds that names the chosen one: a link to its file
+      when one is published, plain words when it is still in development. */
   get chosenBuildLine(): Locator {
-    return this.download.getByRole("paragraph").filter({ hasText: "coming soon" });
+    return this.download.locator("[data-go-link]");
   }
 
   /** Scrolls the whole page, so pictures that load late are asked for. */

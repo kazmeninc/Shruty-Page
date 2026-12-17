@@ -1,7 +1,10 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import shrutyMark from "../assets/shruty-mark.png";
+// The Shruty lotus (2026-12-17): green on the light masthead, parchment on the
+// dark leather colophon.
+import lotusGreen from "../assets/shruty-lotus.png";
+import lotusParchment from "../assets/shruty-lotus-parchment.png";
 // Cut-outs from the hero's painting, used as decoration only.
 import bubbleLarge from "../assets/painted/golden_water_bubble_02.png";
 import bubbleSmall from "../assets/painted/golden_water_bubble_01.png";
@@ -21,9 +24,10 @@ import lotusSprig from "../assets/painted/lotus_bud_and_leaf_sprig.png";
 // menu rows' data attributes, so labels, sizes and commands cannot drift apart.
 // The builds Tauri produces on each system. `requires` is given only where it
 // is known: macOS from tauri.conf.json, Windows from WebView2, Ubuntu from CI.
-// No build is published yet, so there are no sizes, links or install commands.
+// `file` and `size` are given only for a build that is published: the shelf
+// then offers that file. Every other build stays plain words until it exists.
 const platforms = [
-  { key: "macos", label: "macOS", arch: "Apple silicon", requires: "macOS 12+", fmt: "dmg", icon: "os-apple" },
+  { key: "macos", label: "macOS", arch: "Apple silicon", requires: "macOS 12+", fmt: "dmg", icon: "os-apple", file: "/downloads/Shruty_0.1.0_arm64.dmg", size: "11 MB" },
   { key: "windows", label: "Windows", arch: "x64", requires: "Windows 10 or 11", fmt: "exe", icon: "os-windows" },
   { key: "ubuntu", label: "Ubuntu", arch: "amd64", requires: "22.04 LTS+", fmt: "deb", icon: "os-ubuntu" },
   { key: "debian", label: "Debian", arch: "amd64", fmt: "deb", icon: "os-debian" },
@@ -140,7 +144,7 @@ const promise = [
     <div class="masthead-line" aria-hidden="true"></div>
     <div class="masthead-inner">
       <a class="brand" href="#top" aria-label="Shruty home">
-        <Image class="brand-mark" src={shrutyMark} alt="" width={26} height={26} densities={[1, 2, 3]} loading="eager" />
+        <Image class="brand-mark" src={lotusGreen} alt="" width={34} height={27} densities={[1, 2, 3]} loading="eager" />
         <span>shruty</span>
       </a>
       <nav class="masthead-nav" aria-label="Sections">
@@ -405,6 +409,8 @@ const promise = [
                 data-pick={platform.key}
                 data-label={platform.label}
                 data-fmt={platform.fmt}
+                data-file={platform.file}
+                data-size={platform.size}
               >
                 <span class="shelf-badge">
                   <img src={`/icons/${platform.icon}.svg`} alt="" width="20" height="20" loading="lazy" />
@@ -420,17 +426,21 @@ const promise = [
 
         <div class="shelf-bar">
           <p class="shelf-note">
-            Not released yet. Every change is built and tested on macOS, Windows
-            and Ubuntu; the first builds will be offered here.
+            The macOS build is available now, signed locally but not notarised —
+            open it once with right-click, then Open. Windows and Linux builds are
+            built and tested on every change and will be offered here when ready.
           </p>
-          {/* Words, not a control: there is no file to offer yet. */}
-          <p class="shelf-go">
-            <span data-go-title>{firstPlatform.label} build</span>
-            <small data-go-meta>{firstPlatform.fmt} · coming soon</small>
+          {/* Names the chosen build: a file to take when one is published, plain
+              words when there is nothing to download yet. site.js fills it. */}
+          <p class="shelf-go" data-go>
+            <a class="shelf-download" data-go-link href={firstPlatform.file} download>
+              <span data-go-title>Download for {firstPlatform.label}</span>
+              <small data-go-meta>{firstPlatform.fmt} · {firstPlatform.size}</small>
+            </a>
           </p>
         </div>
 
-        <p class="shelf-signed">v0.1 · in development</p>
+        <p class="shelf-signed">v0.1.0 · macOS available · Windows and Linux in development</p>
       </div>
     </section>
 
@@ -475,7 +485,7 @@ const promise = [
       </div>
       <div class="row">
         <a class="brand" href="#top" aria-label="Shruty home">
-          <Image class="brand-mark" src={shrutyMark} alt="" width={26} height={26} densities={[1, 2, 3]} />
+          <Image class="brand-mark" src={lotusParchment} alt="" width={34} height={27} densities={[1, 2, 3]} />
           <span>shruty</span>
         </a>
         <span class="foot-credit">Built by Kazmen</span>

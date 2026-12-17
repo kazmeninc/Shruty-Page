@@ -10,9 +10,10 @@ const { title, description } = Astro.props;
 
 // What another app shows for a shared link: a card with a picture, drawn by
 // scripts/share-picture.mjs. The app fetches the picture itself and most take
-// only a whole address, so it is built from `site` in astro.config.mjs. Until
-// that is set the page names the picture by its path, which only some apps
-// follow, and leaves out the two lines that are the page's own address.
+// only a whole address, so it is built from `site`, which astro.config.mjs
+// reads from SITE_URL. When the site is built without one, the page names the
+// picture by its path, which only some apps follow, and leaves out the lines
+// that need a whole address: its own (canonical, og:url) and twitter:image.
 const address = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const picture = Astro.site ? new URL("/og-image.jpg", Astro.site).href : "/og-image.jpg";
 const pictureSays =
@@ -44,6 +45,7 @@ const pictureSays =
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={pictureSays} />
     <meta name="twitter:card" content="summary_large_image" />
+    {address && <meta name="twitter:image" content={picture} />}
 
     {/* Outfit is served from this site (see the top of site.css). The one file
         nearly every visitor needs is fetched early, so text does not first

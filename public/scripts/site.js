@@ -142,25 +142,47 @@
 })();
 
 /* Download shelf: six builds as tiles. Pressing one names that build in the
-   line beside the note. Nothing is published yet, so that line is plain words
-   and there is no install command to show. Each tile carries its build's details as
-   data attributes, rendered from the one list in index.astro. */
+   line beside the note. A build that is published carries its file and size,
+   and that line becomes a link to it; a build with no file yet stays plain
+   words. Each tile carries its build's details as data attributes, rendered
+   from the one list in index.astro. */
 (() => {
   const band = document.querySelector('#download');
   const tiles = band ? [...band.querySelectorAll('[data-pick]')] : [];
   if (!tiles.length) return;
 
+  const go = band.querySelector('[data-go]');
+  const goLink = band.querySelector('[data-go-link]');
   const goTitle = band.querySelector('[data-go-title]');
   const goMeta = band.querySelector('[data-go-meta]');
   const tileFor = (key) => tiles.find((tile) => tile.dataset.pick === key);
 
+  // A published build is a link to its file; one that is not is words only, so
+  // the line never looks like a button that does nothing.
+  function show(tile) {
+    const file = tile.dataset.file;
+    if (file) {
+      goLink.href = file;
+      goLink.setAttribute('download', '');
+      goTitle.textContent = `Download for ${tile.dataset.label}`;
+      goMeta.textContent = `${tile.dataset.fmt} · ${tile.dataset.size}`;
+      go.classList.add('has-file');
+    } else {
+      goLink.removeAttribute('href');
+      goLink.removeAttribute('download');
+      goTitle.textContent = `${tile.dataset.label} build`;
+      goMeta.textContent = `${tile.dataset.fmt} · coming soon`;
+      go.classList.remove('has-file');
+    }
+  }
+
   function choose(tile) {
     for (const other of tiles) other.setAttribute('aria-pressed', String(other === tile));
-    goTitle.textContent = `${tile.dataset.label} build`;
-    goMeta.textContent = `${tile.dataset.fmt} · coming soon`;
+    show(tile);
   }
 
   tiles.forEach((tile) => tile.addEventListener('click', () => choose(tile)));
+  show(tiles.find((tile) => tile.getAttribute('aria-pressed') === 'true') || tiles[0]);
 
   // Claim only what the browser can actually tell us: the operating system,
   // never the chip (every Mac reports Intel), and nothing on a phone or tablet,

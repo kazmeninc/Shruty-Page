@@ -38,8 +38,8 @@
      the two are the same size on every screen. Smaller screens restate them
      in the responsive blocks below. */
   --logo-word:27px;
-  --logo-mark-w:26px;
-  --logo-mark-h:30px;
+  --logo-mark-w:34px;
+  --logo-mark-h:27px;
   --logo-gap:10px;
 }
 
@@ -605,13 +605,20 @@ p{margin:0;line-height:inherit}
 /* Added by site.js to the tile for the visitor's own machine. */
 .shelf-tag{position:absolute;right:10px;top:10px;padding:2px 6px;border-radius:99px;background:var(--olive);color:var(--white);font-size:7.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
 
-.shelf-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-top:clamp(12px,1.4vw,16px)}
+.shelf-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-top:clamp(12px,1.4vw,16px);align-items:center}
 .shelf-note{margin:0;align-self:center;max-width:62ch;font-size:12.5px;line-height:1.6;color:rgba(243,240,229,.74)}
-/* The chosen build, named beside the note. Until a build is published there
-   is nothing to press, so this is set as plain words: an outline around it
-   read as a button that did nothing. When there is a file, it becomes a link
-   and can take a button's shape again. */
+/* The chosen build, named beside the note. A build with a file is a link and
+   takes a button's shape; one still in development is set as plain words, so
+   it never reads as a button that does nothing. site.js adds .has-file. */
 .shelf-go{margin:0;align-self:center;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:2px 11px;color:#f3f0e5;font-size:13px;font-weight:500;line-height:1.5;white-space:nowrap}
+.shelf-download{display:inline-flex;align-items:baseline;gap:2px 11px;flex-wrap:wrap;justify-content:flex-end;color:inherit}
+.shelf-go.has-file .shelf-download{padding:9px 16px;border:1px solid #f3f0e5;border-radius:9px;background:#f3f0e5;color:#2b3427;transition:background .2s,color .2s,transform .25s var(--ease)}
+.shelf-go.has-file .shelf-download small{color:rgba(43,52,39,.66)}
+@media(hover:hover){
+  .shelf-go.has-file .shelf-download:hover{background:transparent;color:#f3f0e5;transform:translateY(-2px)}
+  .shelf-go.has-file .shelf-download:hover small{color:#e9cd8c}
+}
+.shelf-go.has-file .shelf-download:focus-visible{outline:2px solid #dda57c;outline-offset:3px}
 .shelf-go small{font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#e9cd8c}
 .shelf-signed{margin:14px 0 0;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,240,229,.66)}
 
@@ -758,7 +765,7 @@ p{margin:0;line-height:inherit}
 @media(max-width:600px){
   .masthead{--mh-bar:48px;--mh-wave:18px}
   .masthead-inner{gap:8px;padding-inline:16px}
-  :root{--logo-word:23px;--logo-mark-w:22px;--logo-mark-h:26px;--logo-gap:8px}
+  :root{--logo-word:23px;--logo-mark-w:29px;--logo-mark-h:23px;--logo-gap:8px}
   .masthead-nav{--nav-gap:19px;--nav-track:.14em;font-size:10px}
   .masthead-download{padding:5px 9px;font-size:11px}
   .masthead-download svg{display:none}
@@ -820,7 +827,7 @@ p{margin:0;line-height:inherit}
 @media(max-width:380px){
   .masthead{--mh-bar:46px;--mh-wave:16px}
   .masthead-inner{gap:6px;padding-inline:12px}
-  :root{--logo-word:20px;--logo-mark-w:19px;--logo-mark-h:22px;--logo-gap:7px}
+  :root{--logo-word:20px;--logo-mark-w:25px;--logo-mark-h:20px;--logo-gap:7px}
   /* Two rows have no more room than this on the narrowest phones, and are
      set one size under the 10px kept everywhere else: the bar's three words,
      and a plate's label, which must stay on one line. */

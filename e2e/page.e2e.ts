@@ -50,6 +50,27 @@ test.describe("shared in a chat, saved to a home screen", () => {
     await expect(tag("image:height")).toHaveAttribute("content", "630");
   });
 
+  test("the page's own address is given in full, or not at all", async ({ landing }) => {
+    // The site's address comes from SITE_URL when the site is built. With
+    // one, the page names itself and its picture by whole addresses on that
+    // site; without one it must not make an address up.
+    const own = landing.page.locator('link[rel="canonical"]');
+    const shared = landing.page.locator('meta[property="og:url"]');
+    const twitterPicture = landing.page.locator('meta[name="twitter:image"]');
+    const picture = (await landing.page.locator('meta[property="og:image"]').getAttribute("content"))!;
+
+    if ((await own.count()) === 0) {
+      await expect(shared).toHaveCount(0);
+      await expect(twitterPicture).toHaveCount(0);
+      expect(picture).toBe("/og-image.jpg");
+      return;
+    }
+    const address = new URL((await own.getAttribute("href"))!);
+    await expect(shared).toHaveAttribute("content", address.href);
+    expect(new URL(picture).origin).toBe(address.origin);
+    await expect(twitterPicture).toHaveAttribute("content", picture);
+  });
+
   test("a home screen is given the site's own icon and name", async ({ landing, baseURL }) => {
     const iphone = await landing.page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
     expect(await landing.sizeOfPicture(inThisBuild(iphone!, baseURL!))).toEqual({ width: 180, height: 180 });
