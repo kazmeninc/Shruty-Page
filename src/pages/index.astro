@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { macBuild } from "../downloads";
 // The Shruty lotus (2026-12-17): green on the light masthead, parchment on the
 // dark leather colophon.
 import lotusGreen from "../assets/shruty-lotus.png";
@@ -27,7 +28,7 @@ import lotusSprig from "../assets/painted/lotus_bud_and_leaf_sprig.png";
 // `file` and `size` are given only for a build that is published: the shelf
 // then offers that file. Every other build stays plain words until it exists.
 const platforms = [
-  { key: "macos", label: "macOS", arch: "Apple silicon", requires: "macOS 12+", fmt: "dmg", icon: "os-apple", file: "/downloads/Shruty_0.1.0_arm64.dmg", size: "11 MB" },
+  { key: "macos", label: "macOS", arch: "Apple silicon", requires: "macOS 12+", fmt: "dmg", icon: "os-apple", file: macBuild.file, size: macBuild.size },
   { key: "windows", label: "Windows", arch: "x64", requires: "Windows 10 or 11", fmt: "exe", icon: "os-windows" },
   { key: "ubuntu", label: "Ubuntu", arch: "amd64", requires: "22.04 LTS+", fmt: "deb", icon: "os-ubuntu" },
   { key: "debian", label: "Debian", arch: "amd64", fmt: "deb", icon: "os-debian" },
@@ -36,6 +37,10 @@ const platforms = [
 ];
 // Shown before any script runs, and when the visitor's system cannot be told.
 const firstPlatform = platforms[0];
+// The Mac build is not notarised, so a browser download is stopped the first
+// time it opens; one fetched by curl is not (pages/install.sh.ts). The line
+// needs the site's full address, so it is offered only when SITE_URL is set.
+const installCommand = Astro.site ? `curl -fsSL ${new URL("/install.sh", Astro.site).href} | bash` : undefined;
 
 const statStrip = [
   { term: "Shortcut", detail: "One key, global" },
@@ -426,9 +431,14 @@ const promise = [
 
         <div class="shelf-bar">
           <p class="shelf-note">
-            The macOS build is available now, signed locally but not notarised —
-            open it once with right-click, then Open. Windows and Linux builds are
-            built and tested on every change and will be offered here when ready.
+            The macOS build is signed but not notarised by Apple, so macOS stops
+            it the first time it opens.
+            {/* The spaces are inside the words: Astro trims them around an expression. */}
+            {installCommand
+              ? " Install it with the Terminal line below to skip that, or open the download once, click Done, then choose Open Anyway in System Settings → Privacy & Security. "
+              : " Click Done, then choose Open Anyway in System Settings → Privacy & Security. "}
+            Windows and Linux builds are built and tested on every change and
+            will be offered here when ready.
           </p>
           {/* Names the chosen build: a file to take when one is published, plain
               words when there is nothing to download yet. site.js fills it. */}
@@ -439,6 +449,18 @@ const promise = [
             </a>
           </p>
         </div>
+
+        {/* The Mac build's one-line install. site.js shows it only while
+            macOS is the chosen build, and makes Copy work. */}
+        {
+          installCommand && (
+            <p class="shelf-terminal" data-mac-install>
+              <span class="shelf-terminal-label">Terminal</span>
+              <code data-install-command>{installCommand}</code>
+              <button class="shelf-copy" type="button" data-copy-command>Copy</button>
+            </p>
+          )
+        }
 
         <p class="shelf-signed">v0.1.0 · macOS available · Windows and Linux in development</p>
       </div>

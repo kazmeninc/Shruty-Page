@@ -1,5 +1,17 @@
 ---
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import "../styles/site.css";
+
+// The scripts in public/ keep their names from build to build, and the server
+// lets browsers keep .js files for a week without asking again. Each address
+// carries a short fingerprint of the file, so a changed script is fetched
+// fresh and an unchanged one stays cached.
+const versioned = (path: string) => {
+  const bytes = readFileSync(join(process.cwd(), "public", path));
+  return `${path}?v=${createHash("sha256").update(bytes).digest("hex").slice(0, 10)}`;
+};
 
 interface Props {
   title: string;
@@ -52,8 +64,8 @@ const pictureSays =
         show in a fallback face. */}
     <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
-    <script src="/scripts/brand.js" defer></script>
-    <script src="/scripts/site.js" defer></script>
+    <script src={versioned("/scripts/brand.js")} defer></script>
+    <script src={versioned("/scripts/site.js")} defer></script>
   </head>
 
   <body id="top">

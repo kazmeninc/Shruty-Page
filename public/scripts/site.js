@@ -156,6 +156,9 @@
   const goTitle = band.querySelector('[data-go-title]');
   const goMeta = band.querySelector('[data-go-meta]');
   const tileFor = (key) => tiles.find((tile) => tile.dataset.pick === key);
+  // The Mac build's Terminal line, when the page has one: shown only while
+  // macOS is chosen.
+  const macInstall = band.querySelector('[data-mac-install]');
 
   // A published build is a link to its file; one that is not is words only, so
   // the line never looks like a button that does nothing.
@@ -174,7 +177,24 @@
       goMeta.textContent = `${tile.dataset.fmt} · coming soon`;
       go.classList.remove('has-file');
     }
+    if (macInstall) macInstall.hidden = tile.dataset.pick !== 'macos';
   }
+
+  // Copy puts the line on the clipboard and says so for a moment. Where the
+  // page may not use the clipboard, it selects the line to copy by hand.
+  const copyButton = band.querySelector('[data-copy-command]');
+  const command = band.querySelector('[data-install-command]');
+  let copiedFor;
+  copyButton?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(command.textContent.trim());
+      copyButton.textContent = 'Copied';
+      clearTimeout(copiedFor);
+      copiedFor = setTimeout(() => (copyButton.textContent = 'Copy'), 2000);
+    } catch {
+      getSelection().selectAllChildren(command);
+    }
+  });
 
   function choose(tile) {
     for (const other of tiles) other.setAttribute('aria-pressed', String(other === tile));

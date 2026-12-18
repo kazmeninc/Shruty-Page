@@ -36,10 +36,19 @@
   --band:color-mix(in srgb,var(--olive-soft) 38%,transparent);
   /* The logo: mark plus word. The masthead and the footer both read these, so
      the two are the same size on every screen. Smaller screens restate them
-     in the responsive blocks below. */
+     in the responsive blocks below.
+
+     The mark is sized from its drawn ink, not its box. The artwork has a
+     little clear space on all four sides (its ink runs from 4.9% to 90.1% of
+     the box height), so a box as tall as the word's cap height draws a lotus
+     that looks too small and sits too high. The heights below are the box
+     sizes that make the lotus ink exactly as tall as the word's ascender, and
+     --logo-mark-drop sets the ink's foot on the text baseline. Both are in em
+     of --logo-word, so the mark keeps its place when the word is resized. */
   --logo-word:27px;
-  --logo-mark-w:34px;
-  --logo-mark-h:27px;
+  --logo-mark-w:1.0768em;
+  --logo-mark-h:.8551em;
+  --logo-mark-drop:.0845em;
   --logo-gap:10px;
 }
 
@@ -189,8 +198,10 @@ p{margin:0;line-height:inherit}
    middle of the screen: the two outer columns are equal, whatever they hold.
    Only the row takes clicks; the wave below it lets them through to the page. */
 .masthead-inner{position:relative;height:var(--mh-bar);max-width:1360px;margin:auto;padding-inline:clamp(22px,5vw,80px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:16px;pointer-events:auto}
-.masthead .brand{position:relative;justify-self:start;display:inline-flex;align-items:center;gap:var(--logo-gap);font-size:var(--logo-word);font-weight:500;letter-spacing:-.06em;line-height:1;color:var(--mh-ink)}
-.masthead .brand-mark{width:var(--logo-mark-w);height:var(--logo-mark-h);object-fit:contain;display:block}
+.masthead .brand{position:relative;justify-self:start;display:inline-flex;align-items:baseline;gap:var(--logo-gap);font-size:var(--logo-word);font-weight:500;letter-spacing:-.06em;line-height:1;color:var(--mh-ink)}
+/* Sits on the word's baseline, with --logo-mark-drop lifting the drawn ink
+   (which stops short of the box's lower edge) onto that baseline. */
+.masthead .brand-mark{width:var(--logo-mark-w);height:var(--logo-mark-h);object-fit:contain;display:block;translate:0 var(--logo-mark-drop)}
 /* The nav is set as a kicker: Speak · Keep · Recall in small spaced capitals,
    the same line the download band carries. The word being read comes to full
    strength and a hairline slides under it.
@@ -620,6 +631,15 @@ p{margin:0;line-height:inherit}
 }
 .shelf-go.has-file .shelf-download:focus-visible{outline:2px solid #dda57c;outline-offset:3px}
 .shelf-go small{font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#e9cd8c}
+/* The Mac build's Terminal line (index.astro), beneath the note. The command
+   is set in the system's monospace: it is typed, not read. */
+.shelf-terminal{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:7px 7px 7px 14px;border:1px solid rgba(243,240,229,.18);border-radius:9px;background:rgba(243,240,229,.05)}
+.shelf-terminal[hidden]{display:none}
+.shelf-terminal-label{flex-shrink:0;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#e9cd8c}
+.shelf-terminal code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:500 12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#f3f0e5;scrollbar-width:none}
+.shelf-copy{flex-shrink:0;padding:6px 13px;border:1px solid rgba(243,240,229,.3);border-radius:7px;background:transparent;color:#f3f0e5;font-size:12px;font-weight:500;line-height:1.3;transition:background .2s,border-color .2s}
+@media(hover:hover){.shelf-copy:hover{background:rgba(243,240,229,.1);border-color:rgba(243,240,229,.5)}}
+.shelf-copy:focus-visible{outline:2px solid #dda57c;outline-offset:3px}
 .shelf-signed{margin:14px 0 0;font-size:9px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,240,229,.66)}
 
 @media(max-width:900px){
@@ -712,10 +732,11 @@ p{margin:0;line-height:inherit}
 /* The same logo as the masthead, at the same size (--logo-* on :root). It is
    inline-block, not inline-flex as in the masthead, so the anchor's baseline
    is the word's text baseline and the row can line the credit up with it; a
-   flex container would offer the mark's edge instead. The vertical-align sum
-   puts the mark's middle on the word's middle, as centring does up there. */
+   flex container would offer the mark's edge instead. Sitting it on that
+   baseline, then dropping it by --logo-mark-drop, puts its drawn ink on the
+   word in the same way as the masthead. */
 .foot-large .brand{color:var(--cf-ink);font-size:var(--logo-word);display:inline-block;line-height:1;font-weight:500;letter-spacing:-.06em;white-space:nowrap}
-.foot-large .brand-mark{display:inline-block;width:var(--logo-mark-w);height:var(--logo-mark-h);object-fit:contain;margin-right:var(--logo-gap);vertical-align:calc(.37em - var(--logo-mark-h) / 2)}
+.foot-large .brand-mark{display:inline-block;width:var(--logo-mark-w);height:var(--logo-mark-h);object-fit:contain;margin-right:var(--logo-gap);vertical-align:baseline;translate:0 var(--logo-mark-drop)}
 .foot-large .foot-credit{font-size:14px;color:var(--cf-ink);opacity:.75;letter-spacing:.02em}
 /* Four copies in the track: one copy of travel is a seamless loop at the original speed. */
 @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-25%)}}
@@ -765,7 +786,7 @@ p{margin:0;line-height:inherit}
 @media(max-width:600px){
   .masthead{--mh-bar:48px;--mh-wave:18px}
   .masthead-inner{gap:8px;padding-inline:16px}
-  :root{--logo-word:23px;--logo-mark-w:29px;--logo-mark-h:23px;--logo-gap:8px}
+  :root{--logo-word:23px;--logo-gap:8px}
   .masthead-nav{--nav-gap:19px;--nav-track:.14em;font-size:10px}
   .masthead-download{padding:5px 9px;font-size:11px}
   .masthead-download svg{display:none}
@@ -827,7 +848,7 @@ p{margin:0;line-height:inherit}
 @media(max-width:380px){
   .masthead{--mh-bar:46px;--mh-wave:16px}
   .masthead-inner{gap:6px;padding-inline:12px}
-  :root{--logo-word:20px;--logo-mark-w:25px;--logo-mark-h:20px;--logo-gap:7px}
+  :root{--logo-word:20px;--logo-gap:7px}
   /* Two rows have no more room than this on the narrowest phones, and are
      set one size under the 10px kept everywhere else: the bar's three words,
      and a plate's label, which must stay on one line. */
