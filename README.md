@@ -146,11 +146,11 @@ the focused app, with clipboard paste as the fallback. History, dictionary,
 snippets and meetings live in SQLite, migrated in place. Settings are written to
 `.env`, API keys to the OS keychain, and saving them rebuilds the service graph.
 
-## This folder
+## This repository
 
-The folder holds the one-page site for the app
+The repository holds the one-page site for the app
 ([Astro](https://astro.build)), the `curl | bash` installer, and the published
-DMG. `public/downloads/` is git-ignored; a build needs the DMG there, because
+DMG. `public/downloads/` is committed here: it is the file the site serves, and
 `src/pages/install.sh.ts` reads it to write the checksum into the installer.
 
 ```sh

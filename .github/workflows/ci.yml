@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The site and its suite. macOS on purpose: playwright.config.ts uses the
+# Chrome installed on the machine and downloads no browser, and the suite has
+# only ever been run on macOS. The DMG the download band serves is committed
+# (public/downloads/), because the build reads it to write the installer's
+# checksum, so a fresh clone can build without anything else.
+jobs:
+  landing:
+    name: landing (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Node version the site asks for: `engines.node` in package.json.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # No SITE_URL: the site's address has not been chosen (see README.md).
+      - name: Build the site
+        run: npm run build
+
+      - name: Check that Chrome is installed
+        run: '"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version'
+
+      # Builds the site again and serves that build itself (see playwright.config.ts).
+      - name: Run the Playwright suite
+        run: npm run test:e2e
+
+      - name: Keep traces and screenshots of failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: landing-e2e-results
+          path: e2e/.results/
+          include-hidden-files: true
+          if-no-files-found: ignore
