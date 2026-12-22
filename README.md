@@ -163,7 +163,8 @@ npm run test:e2e   # Playwright, against a served build
 With `SITE_URL` set, the page carries a canonical link, `og:url`, and whole-address
 `og:image`/`twitter:image`; without it, those lines are left out and the
 installer line is not offered. `npm run share-picture` redraws `og-image.jpg` from
-the live hero and the home-screen icons from the app's own icon.
+the live hero and the home-screen icons from the copy of the app's icon in
+`src/assets/app-icon-512.png`.
 
 The images in `readme/` are captures of the running application, not mockups.
 Regenerate them from the app and replace the files when a view changes.

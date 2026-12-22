@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 const site = process.argv[2] ?? "http://127.0.0.1:4321/";
 const out = (name) => fileURLToPath(new URL(`../public/${name}`, import.meta.url));
 // Handed to the page inside its own address: a blank page may not open files.
-const appIconFile = new URL("../../Codebase/crates/shruty-core/icons/ios/AppIcon-512@2x.png", import.meta.url);
+const appIconFile = new URL("../src/assets/app-icon-512.png", import.meta.url);
 const appIcon = `data:image/png;base64,${(await readFile(appIconFile)).toString("base64")}`;
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
